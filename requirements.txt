@@ -1,0 +1,19 @@
+# Core — pin versions after confirming compatibility on target machine
+pandas
+numpy
+pyarrow
+duckdb
+scipy
+statsmodels
+plotly
+streamlit
+jupyterlab
+ipykernel
+pytest
+requests
+python-dotenv
+pydantic
+
+# Add after Phase 0 source confirmation:
+# statsbombpy   # StatsBomb open data
+# mplsoccer     # pitch visualisation helper (optional)
