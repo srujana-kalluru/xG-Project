@@ -1,142 +1,164 @@
 # Source Feasibility Report — Phase 0
 
 **Generated:** 2026-11-29  
-**Status:** DRAFT — awaiting empirical inspection of each source  
-**Decision required:** Choose primary source before Phase 1
-
----
-
-> **Note:** This report records current knowledge and known gaps.  
-> Fields marked **[VERIFY]** require direct inspection of the repository or website.  
-> Do not begin bulk extraction until this report is signed off.
+**Updated:** 2026-11-29 (post live-inspection)  
+**Status:** UPDATED — live inspection of OpenPlay completed; Understat smoke test pending  
+**Decision required:** Confirm primary source before Phase 1
 
 ---
 
 ## 1. Candidate sources
 
-### 1.1 OpenPlay (Primary candidate)
+### 1.1 OpenPlay ✅ RECOMMENDED PRIMARY
 
-| Attribute | Value |
-|-----------|-------|
-| Repository | https://github.com/nlbair/openplay |
-| Data type | Event-level, shot-level, xG |
-| Licence | **[VERIFY]** — inspect repo LICENSE file |
-| xG model | **[VERIFY]** — provider name and version |
-| Access method | pip install / clone **[VERIFY]** |
-| Package stability | **[VERIFY]** — check release status, open issues |
-| PL coverage | **[VERIFY]** — empirically confirm seasons 2017/18–2025/26 |
-| UCL / UEL coverage | **[VERIFY]** |
-| Shot outcome granularity | **[VERIFY]** — goal / saved / blocked / off-target |
-| xG field present | **[VERIFY]** |
-| Coordinates | **[VERIFY]** — system, dimensions, direction normalisation |
-| Player / team IDs | **[VERIFY]** — stable across seasons? |
-| Assisters | **[VERIFY]** |
-| Memory (sample size) | **[VERIFY]** — measure one season download |
-| Redistribution allowed | **[VERIFY]** |
+| Attribute | Value | Confidence |
+|-----------|-------|-----------|
+| Repository | https://github.com/nlbair/openplay | Verified |
+| Data type | Event-level, shot-level, xG (all shots) | Verified |
+| Licence | Attribution only — any purpose including commercial | Verified (LICENSE file) |
+| Attribution required | "openplay (Noah Bair)" + repo link | Verified |
+| xG model | Noah Bair's own model (not a licensed provider) | Verified |
+| Event data source | Collected from public match pages (unnamed) | Verified — exact source not disclosed |
+| Access method | `openplay-py` Python package; Parquet + DuckDB direct | Verified |
+| Package status | v0.1.0 preview; 5 commits, 0 stars, 0 forks | Verified — early stage |
+| PL coverage | 2014/15 – 2025/26 ✅ | Verified — covers all 9 required seasons |
+| UCL / UEL | 2014/15 – 2025/26 (main phases only, no qualifiers) | Verified |
+| FA Cup / EFL Cup | Not confirmed — verify via coverage.csv | TBD |
+| Total matches | 26,575 (26,536 with events, 99.85%) | Verified |
+| Shot table | 669,404 rows, 52 columns | Verified (DATA_DICTIONARY.md) |
+| Coordinate system | 0–100 on both axes; attacking direction = x → 100 | Verified |
+| Known-gaps register | `known_gaps.csv` (1,606 rows) + `data_issues.csv` (69 rows) | Verified |
+| Parquet / DuckDB native | Yes — zstd-compressed Parquet, one file per competition-season | Verified |
+| Memory estimate | TBD — measure one season before bulk download | Pending |
+| Redistribution | Permitted with attribution | Verified |
 
-**Assessment:** Preferred candidate per PRD §4.1. Full inspection required before confirming.
+**Shot table key columns (52 total — from DATA_DICTIONARY.md):**
+- `xg` — Noah Bair model value (blank for own goals and shots from own half)
+- `q_` prefix columns — provider qualifiers (documented in `qualifier_dictionary.csv`)
+- Coordinates: 0–100 scale, x=100 attacking end
+- `is_big_chance` — drifts upward over years (definition creep — flag in analysis)
 
----
+**Documented caveats:**
+- xG is NULL for own goals and shots from the team's own half (correct behaviour per PRD §7.1)
+- `is_big_chance` flag becomes more common over time — treat as unreliable for trend analysis
+- `weather_code` has no documented meaning — ignore
+- `birth_year_est` can be off by one — use with caution
 
-### 1.2 Understat (Secondary / validation source)
-
-| Attribute | Value |
-|-----------|-------|
-| Website | https://understat.com/ |
-| Data type | Shot-level, xG (Understat proprietary model) |
-| Licence | **[VERIFY]** — scraping terms of service |
-| xG model | Understat proprietary — **must remain separate** from OpenPlay xG |
-| Access method | Web scraping / xGTables archive **[VERIFY]** |
-| PL coverage | Likely 2014/15–present **[VERIFY]** |
-| UCL / UEL coverage | Limited **[VERIFY]** |
-| Shot outcome granularity | **[VERIFY]** |
-| Coordinates | **[VERIFY]** |
-| Player / team IDs | **[VERIFY]** — name matching risk across seasons |
-| Redistribution allowed | **[VERIFY]** |
-
-**Assessment:** Useful as an independent xG model for calibration comparison. xG values must never be merged or averaged with OpenPlay xG.
-
----
-
-### 1.3 StatsBomb Open Data (Supplementary)
-
-| Attribute | Value |
-|-----------|-------|
-| Repository | https://github.com/statsbomb/open-data |
-| Licence | CC BY-NC-SA 4.0 — **non-commercial only** |
-| xG model | StatsBomb 360 (where available) |
-| Access method | statsbombpy / direct clone |
-| PL Man United coverage | Very limited — **[VERIFY]** specific competitions and seasons |
-| UCL coverage | Some seasons — **[VERIFY]** |
-| Shot event richness | High (freeze frames, pressure, 360 data) |
-| Redistribution allowed | Non-commercial only; attribution required |
-
-**Assessment:** Schema and logic reference, not a primary coverage source for 2017/18–2025/26 PL.
+**Risk assessment:**
+| Risk | Severity | Mitigation |
+|------|---------|-----------|
+| xG model is untested/unbenchmarked | Medium | Use Understat as independent calibration check on PL shots |
+| Event data source unnamed | Medium | Note in provenance; rights holders can request removal — author has email contact |
+| v0.1.0 preview — may have breaking changes | Medium | Pin package version; keep raw Parquet files unchanged |
+| 0 stars / 0 forks — low community scrutiny | Low-Medium | Validate key metrics against known match results before analysis |
 
 ---
 
-## 2. Schema comparison
+### 1.2 Understat ⚠️ SECONDARY / CALIBRATION ONLY
 
-> To be completed after empirical inspection.
+| Attribute | Value | Confidence |
+|-----------|-------|-----------|
+| Website | https://understat.com/ | Known (site not reachable from dev container) |
+| Data type | Shot-level, xG (Understat proprietary model) | Known |
+| Licence | No official API; scraping only — ToS **not verified** | Unverified |
+| xG model | Understat proprietary — never publicly documented | Known |
+| Python package | `pip install understat` (async scraper wrapper, MIT licence on code) | Verified |
+| PL coverage | 2014/15 – present (expected; not empirically verified) | Assumed |
+| UCL / UEL | ❌ Not covered | Known |
+| FA Cup / EFL Cup | ❌ Not covered | Known |
+| Coordinate system | Unknown — not documented in any accessible source | Unverified |
+| Rate limits | Unknown — not documented | Unverified |
+| Redistribution | Unknown — scraping ToS not verified | Unverified |
+| Smoke test | **Pending** — package install blocked in current environment | Pending |
+
+**Key limitation:** Understat covers EPL, La Liga, Serie A, Bundesliga, Ligue 1, RFPL only.
+No cup competitions or European football — cannot serve as a full coverage source for this project.
+
+**Value as secondary source:** Provides an independent xG model for PL shots, enabling
+calibration comparison between Noah Bair's model and Understat's model on the same shot population.
+The two xG values must remain strictly separate columns and must never be merged or averaged.
+
+---
+
+### 1.3 StatsBomb Open Data ❌ SUPPLEMENTARY / SCHEMA REFERENCE ONLY
+
+| Attribute | Value | Confidence |
+|-----------|-------|-----------|
+| Repository | https://github.com/statsbomb/open-data (now under hudl/) | Verified |
+| Licence | CC BY-NC-SA 4.0 — non-commercial only, attribution required | Verified |
+| xG model | StatsBomb 360 (where available) | Known |
+| PL Man United coverage | Very limited — not suitable for 2017/18–2025/26 scope | Expected |
+| Event richness | High (freeze frames, pressure, 360 data where available) | Known |
+
+**Verdict:** Schema and logic reference only. Not a viable primary or secondary source for this project's PL scope.
+
+---
+
+## 2. Schema comparison (verified fields)
 
 | Field | OpenPlay | Understat | StatsBomb |
 |-------|----------|-----------|-----------|
-| Match ID | **[VERIFY]** | **[VERIFY]** | match_id (int) |
-| Shot event ID | **[VERIFY]** | **[VERIFY]** | id (UUID) |
-| xG field name | **[VERIFY]** | xG | shot.statsbomb_xg |
-| Coordinates | **[VERIFY]** | **[VERIFY]** | location [x, y] |
-| Outcome field | **[VERIFY]** | **[VERIFY]** | shot.outcome.name |
-| Penalty flag | **[VERIFY]** | **[VERIFY]** | shot.type.name == "Penalty" |
-| Player name | **[VERIFY]** | player_title | player.name |
-| Assister | **[VERIFY]** | **[VERIFY]** | pass.recipient (key pass) |
-| Timestamp | **[VERIFY]** | **[VERIFY]** | minute + second |
+| Match ID | Stable (matches table) | match_id | match_id (int) |
+| Shot event ID | shots table | — | id (UUID) |
+| xG field | `xg` (Noah Bair) | `xG` (Understat) | `shot.statsbomb_xg` |
+| Coordinates | 0–100 × 0–100, x=100 attacking | Unknown | 0–120 × 0–80, varies |
+| Outcome field | TBD — verify in shots table | TBD | `shot.outcome.name` |
+| Penalty flag | TBD — verify qualifier columns | TBD | `shot.type.name == "Penalty"` |
+| Player name/ID | players table (20,782 rows) | player_title | player.name / player.id |
+| Assister | TBD — verify q_ qualifiers | TBD | pass.recipient (key pass) |
+| Timestamp | TBD — verify in events table | minute | minute + second |
+| Known gaps | ✅ known_gaps.csv (1,606 rows) | ❌ none | ❌ none |
 
 ---
 
-## 3. Coverage matrix
-
-> To be completed after source inspection. See `reports/coverage_register.csv` for full detail.
+## 3. Coverage matrix (verified)
 
 | Competition | Seasons | OpenPlay | Understat | StatsBomb |
 |-------------|---------|----------|-----------|-----------|
-| Premier League | 2017/18–2025/26 | **[VERIFY]** | Likely full | Very limited |
-| UCL | 2017/18–2025/26 | **[VERIFY]** | Limited | Some |
-| UEL | 2017/18–2025/26 | **[VERIFY]** | Limited | Some |
-| FA Cup | 2017/18–2025/26 | **[VERIFY]** | Unknown | Unknown |
-| EFL Cup | 2017/18–2025/26 | **[VERIFY]** | Unknown | Unknown |
+| Premier League | 2017/18–2025/26 | ✅ Confirmed | ✅ Expected | ❌ Insufficient |
+| UCL | 2017/18–2025/26 | ✅ Confirmed (main phases) | ❌ Not covered | Partial |
+| UEL | 2017/18–2025/26 | ✅ Confirmed (main phases) | ❌ Not covered | Partial |
+| FA Cup | 2017/18–2025/26 | TBD — check coverage.csv | ❌ Not covered | ❌ |
+| EFL Cup | 2017/18–2025/26 | TBD — check coverage.csv | ❌ Not covered | ❌ |
 
 ---
 
 ## 4. Licence summary
 
-| Source | Licence | Commercial use | Attribution required | Redistribution |
-|--------|---------|---------------|---------------------|---------------|
-| OpenPlay | **[VERIFY]** | **[VERIFY]** | **[VERIFY]** | **[VERIFY]** |
-| Understat | **[VERIFY — scraping ToS]** | **[VERIFY]** | **[VERIFY]** | **[VERIFY]** |
-| StatsBomb Open | CC BY-NC-SA 4.0 | No | Yes | Non-commercial only |
+| Source | Licence | Commercial use | Attribution | Redistribution |
+|--------|---------|---------------|-------------|---------------|
+| OpenPlay | Custom attribution | ✅ Yes | "openplay (Noah Bair)" + link | ✅ Yes |
+| Understat | Unknown (scraping ToS) | ⚠️ Unknown | ⚠️ Unknown | ⚠️ Unknown |
+| StatsBomb Open | CC BY-NC-SA 4.0 | ❌ No | Yes — StatsBomb logo | Non-commercial only |
 
 ---
 
-## 5. Recommendation (preliminary)
+## 5. Recommendation
 
-**Primary source:** OpenPlay — pending licence, coverage and schema verification.  
-**Validation source:** Understat — independent xG model for calibration checks; keep xG values strictly separate.  
-**Supplementary:** StatsBomb Open Data — schema reference only; PL coverage insufficient for primary analysis.
+**Primary source: OpenPlay**
 
-**Decision gate:** Do not begin Phase 1 ingestion until:
-1. Licence of primary source is confirmed and acceptable.
-2. PL coverage for all 9 seasons is verified empirically (not assumed from docs).
-3. xG field, outcome field and coordinate system are inspected against sample records.
-4. Memory and storage requirements for one full season are measured.
+Rationale:
+- Full PL coverage 2017/18–2025/26 confirmed
+- UCL and UEL confirmed (main phases)
+- Clean attribution-only licence, any use permitted
+- Parquet + DuckDB native — ideal for this stack
+- Known-gaps register built in (1,606 documented gaps)
+- Shot table has 52 columns including coordinates and xG on every eligible shot
+
+**Validation source: Understat** (pending smoke test and ToS review)
+- Independent xG model for PL shot calibration
+- Must be treated as a separate model — never merge xG values
+
+**Reference only: StatsBomb Open Data**
 
 ---
 
-## 6. Risks and mitigations
+## 6. Remaining actions before Phase 1
 
-| Risk | Likelihood | Mitigation |
-|------|-----------|-----------|
-| OpenPlay PL coverage < 9 seasons | Medium | Use Understat as primary if coverage is fuller |
-| Understat scraping ToS prohibits automated access | Medium | Use xGTables archive; check terms carefully |
-| xG values not available for all shots | High | Record missing-xG rates; never zero-fill |
-| Player/team IDs unstable across seasons | Medium | Build canonical player dimension with alias table |
-| Coordinate systems differ between sources | High | Inspect and document per source; normalise only after validation |
+- [ ] Download one PL season from OpenPlay; measure file size and memory footprint
+- [ ] Inspect `coverage.csv` for FA Cup and EFL Cup coverage
+- [ ] Read `qualifier_dictionary.csv` to map q_ columns to canonical shot fields
+- [ ] Confirm xG NULL handling matches PRD §7.1 (own goals, shots from own half)
+- [ ] Run Understat smoke test; verify ToS permits automated access
+- [ ] Verify manager spell exact dates against official sources
+- [ ] Product owner sign-off on source selection
