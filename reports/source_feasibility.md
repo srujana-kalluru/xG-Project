@@ -44,10 +44,14 @@
 - `weather_code` has no documented meaning — ignore
 - `birth_year_est` can be off by one — use with caution
 
+**xG model benchmark (2015/16 PL, Man United):**  
+See `reports/source_feasibility/xg_benchmark_1516.md` for full results.  
+Summary: total xG differs by 0.5% (42.41 vs StatsBomb 42.20), per-shot xG is identical (0.098), per-match distributions are near-identical. Distribution shape differs in the 0.10–0.35 band — acceptable for season/match-level analysis; note in player-level reports.
+
 **Risk assessment:**
 | Risk | Severity | Mitigation |
 |------|---------|-----------|
-| xG model is untested/unbenchmarked | Medium | Use Understat as independent calibration check on PL shots |
+| xG model is untested/unbenchmarked | ~~Medium~~ **Low-Medium** | Benchmarked against StatsBomb 2015/16: aggregate agrees to 0.5%. Distribution shape caveat noted. |
 | Event data source unnamed | Medium | Note in provenance; rights holders can request removal — author has email contact |
 | v0.1.0 preview — may have breaking changes | Medium | Pin package version; keep raw Parquet files unchanged |
 | 0 stars / 0 forks — low community scrutiny | Low-Medium | Validate key metrics against known match results before analysis |
