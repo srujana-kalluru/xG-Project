@@ -1,28 +1,91 @@
-competition,season,source,expected_matches,available_matches,missing_matches,extraction_status,data_quality_status,gap_reason,notes
-premier_league,2017/18,openplay,38,TBD,TBD,not_started,unknown,,Awaiting Phase 0 source inspection
-premier_league,2017/18,understat,38,TBD,TBD,not_started,unknown,,Awaiting Phase 0 source inspection
-premier_league,2017/18,statsbomb_open,38,TBD,TBD,not_started,unknown,,Awaiting Phase 0 source inspection
-premier_league,2018/19,openplay,38,TBD,TBD,not_started,unknown,,Awaiting Phase 0 source inspection
-premier_league,2018/19,understat,38,TBD,TBD,not_started,unknown,,Awaiting Phase 0 source inspection
-premier_league,2018/19,statsbomb_open,38,TBD,TBD,not_started,unknown,,Awaiting Phase 0 source inspection
-premier_league,2019/20,openplay,38,TBD,TBD,not_started,unknown,,Awaiting Phase 0 source inspection
-premier_league,2019/20,understat,38,TBD,TBD,not_started,unknown,,Awaiting Phase 0 source inspection
-premier_league,2019/20,statsbomb_open,38,TBD,TBD,not_started,unknown,,Awaiting Phase 0 source inspection
-premier_league,2020/21,openplay,38,TBD,TBD,not_started,unknown,,Awaiting Phase 0 source inspection
-premier_league,2020/21,understat,38,TBD,TBD,not_started,unknown,,Awaiting Phase 0 source inspection
-premier_league,2020/21,statsbomb_open,38,TBD,TBD,not_started,unknown,,Awaiting Phase 0 source inspection
-premier_league,2021/22,openplay,38,TBD,TBD,not_started,unknown,,Awaiting Phase 0 source inspection
-premier_league,2021/22,understat,38,TBD,TBD,not_started,unknown,,Awaiting Phase 0 source inspection
-premier_league,2021/22,statsbomb_open,38,TBD,TBD,not_started,unknown,,Awaiting Phase 0 source inspection
-premier_league,2022/23,openplay,38,TBD,TBD,not_started,unknown,,Awaiting Phase 0 source inspection
-premier_league,2022/23,understat,38,TBD,TBD,not_started,unknown,,Awaiting Phase 0 source inspection
-premier_league,2022/23,statsbomb_open,38,TBD,TBD,not_started,unknown,,Awaiting Phase 0 source inspection
-premier_league,2023/24,openplay,38,TBD,TBD,not_started,unknown,,Awaiting Phase 0 source inspection
-premier_league,2023/24,understat,38,TBD,TBD,not_started,unknown,,Awaiting Phase 0 source inspection
-premier_league,2023/24,statsbomb_open,38,TBD,TBD,not_started,unknown,,Awaiting Phase 0 source inspection
-premier_league,2024/25,openplay,38,TBD,TBD,not_started,unknown,,Awaiting Phase 0 source inspection
-premier_league,2024/25,understat,38,TBD,TBD,not_started,unknown,,Awaiting Phase 0 source inspection
-premier_league,2024/25,statsbomb_open,38,TBD,TBD,not_started,unknown,,Awaiting Phase 0 source inspection
-premier_league,2025/26,openplay,38,TBD,TBD,not_started,unknown,,Awaiting Phase 0 source inspection
-premier_league,2025/26,understat,38,TBD,TBD,not_started,unknown,,Awaiting Phase 0 source inspection
-premier_league,2025/26,statsbomb_open,38,TBD,TBD,not_started,unknown,,Awaiting Phase 0 source inspection
+competition,season,source,expected_matches,available_matches,missing_matches,coverage_pct,extraction_status,data_quality_status,gap_reason,notes
+premier_league,2017/18,openplay,380,380,0,100.0,not_started,unknown,,Verified from coverage.csv v0.1.0
+premier_league,2017/18,understat,38,TBD,TBD,,not_started,unknown,,Site in maintenance at last check; smoke test pending
+premier_league,2018/19,openplay,380,380,0,100.0,not_started,unknown,,Verified from coverage.csv v0.1.0
+premier_league,2018/19,understat,38,TBD,TBD,,not_started,unknown,,Site in maintenance at last check; smoke test pending
+premier_league,2019/20,openplay,380,379,1,99.74,not_started,unknown,see known_gaps.csv,Verified from coverage.csv v0.1.0
+premier_league,2019/20,understat,38,TBD,TBD,,not_started,unknown,,Site in maintenance at last check; smoke test pending
+premier_league,2020/21,openplay,380,380,0,100.0,not_started,unknown,,Verified from coverage.csv v0.1.0
+premier_league,2020/21,understat,38,TBD,TBD,,not_started,unknown,,Site in maintenance at last check; smoke test pending
+premier_league,2021/22,openplay,380,377,3,99.21,not_started,unknown,see known_gaps.csv,Verified from coverage.csv v0.1.0
+premier_league,2021/22,understat,38,TBD,TBD,,not_started,unknown,,Site in maintenance at last check; smoke test pending
+premier_league,2022/23,openplay,380,380,0,100.0,not_started,unknown,,Verified from coverage.csv v0.1.0
+premier_league,2022/23,understat,38,TBD,TBD,,not_started,unknown,,Site in maintenance at last check; smoke test pending
+premier_league,2023/24,openplay,380,380,0,100.0,not_started,unknown,,Verified from coverage.csv v0.1.0
+premier_league,2023/24,understat,38,TBD,TBD,,not_started,unknown,,Site in maintenance at last check; smoke test pending
+premier_league,2024/25,openplay,380,380,0,100.0,not_started,unknown,,Verified from coverage.csv v0.1.0
+premier_league,2024/25,understat,38,TBD,TBD,,not_started,unknown,,Site in maintenance at last check; smoke test pending
+premier_league,2025/26,openplay,380,380,0,100.0,not_started,unknown,,Verified from coverage.csv v0.1.0
+premier_league,2025/26,understat,38,TBD,TBD,,not_started,unknown,,Site in maintenance at last check; smoke test pending
+ucl,2017/18,openplay,125,125,0,100.0,not_started,unknown,,Verified from coverage.csv v0.1.0
+ucl,2017/18,understat,0,0,0,,not_applicable,unknown,,Understat does not cover this competition
+ucl,2018/19,openplay,125,125,0,100.0,not_started,unknown,,Verified from coverage.csv v0.1.0
+ucl,2018/19,understat,0,0,0,,not_applicable,unknown,,Understat does not cover this competition
+ucl,2019/20,openplay,119,119,0,100.0,not_started,unknown,,Verified from coverage.csv v0.1.0
+ucl,2019/20,understat,0,0,0,,not_applicable,unknown,,Understat does not cover this competition
+ucl,2020/21,openplay,125,125,0,100.0,not_started,unknown,,Verified from coverage.csv v0.1.0
+ucl,2020/21,understat,0,0,0,,not_applicable,unknown,,Understat does not cover this competition
+ucl,2021/22,openplay,125,125,0,100.0,not_started,unknown,,Verified from coverage.csv v0.1.0
+ucl,2021/22,understat,0,0,0,,not_applicable,unknown,,Understat does not cover this competition
+ucl,2022/23,openplay,125,125,0,100.0,not_started,unknown,,Verified from coverage.csv v0.1.0
+ucl,2022/23,understat,0,0,0,,not_applicable,unknown,,Understat does not cover this competition
+ucl,2023/24,openplay,125,125,0,100.0,not_started,unknown,,Verified from coverage.csv v0.1.0
+ucl,2023/24,understat,0,0,0,,not_applicable,unknown,,Understat does not cover this competition
+ucl,2024/25,openplay,189,189,0,100.0,not_started,unknown,,Verified from coverage.csv v0.1.0
+ucl,2024/25,understat,0,0,0,,not_applicable,unknown,,Understat does not cover this competition
+ucl,2025/26,openplay,189,189,0,100.0,not_started,unknown,,Verified from coverage.csv v0.1.0
+ucl,2025/26,understat,0,0,0,,not_applicable,unknown,,Understat does not cover this competition
+uel,2017/18,openplay,205,205,0,100.0,not_started,unknown,,Verified from coverage.csv v0.1.0
+uel,2017/18,understat,0,0,0,,not_applicable,unknown,,Understat does not cover this competition
+uel,2018/19,openplay,205,205,0,100.0,not_started,unknown,,Verified from coverage.csv v0.1.0
+uel,2018/19,understat,0,0,0,,not_applicable,unknown,,Understat does not cover this competition
+uel,2019/20,openplay,197,197,0,100.0,not_started,unknown,,Verified from coverage.csv v0.1.0
+uel,2019/20,understat,0,0,0,,not_applicable,unknown,,Understat does not cover this competition
+uel,2020/21,openplay,205,204,1,99.51,not_started,unknown,see known_gaps.csv,Verified from coverage.csv v0.1.0
+uel,2020/21,understat,0,0,0,,not_applicable,unknown,,Understat does not cover this competition
+uel,2021/22,openplay,139,139,0,100.0,not_started,unknown,,Verified from coverage.csv v0.1.0
+uel,2021/22,understat,0,0,0,,not_applicable,unknown,,Understat does not cover this competition
+uel,2022/23,openplay,141,141,0,100.0,not_started,unknown,,Verified from coverage.csv v0.1.0
+uel,2022/23,understat,0,0,0,,not_applicable,unknown,,Understat does not cover this competition
+uel,2023/24,openplay,141,141,0,100.0,not_started,unknown,,Verified from coverage.csv v0.1.0
+uel,2023/24,understat,0,0,0,,not_applicable,unknown,,Understat does not cover this competition
+uel,2024/25,openplay,189,189,0,100.0,not_started,unknown,,Verified from coverage.csv v0.1.0
+uel,2024/25,understat,0,0,0,,not_applicable,unknown,,Understat does not cover this competition
+uel,2025/26,openplay,189,189,0,100.0,not_started,unknown,,Verified from coverage.csv v0.1.0
+uel,2025/26,understat,0,0,0,,not_applicable,unknown,,Understat does not cover this competition
+fa_cup,2017/18,openplay,unknown,unknown,unknown,,not_applicable,unknown,,FA Cup/EFL Cup not in OpenPlay coverage.csv
+fa_cup,2017/18,understat,0,0,0,,not_applicable,unknown,,Understat does not cover this competition
+fa_cup,2018/19,openplay,unknown,unknown,unknown,,not_applicable,unknown,,FA Cup/EFL Cup not in OpenPlay coverage.csv
+fa_cup,2018/19,understat,0,0,0,,not_applicable,unknown,,Understat does not cover this competition
+fa_cup,2019/20,openplay,unknown,unknown,unknown,,not_applicable,unknown,,FA Cup/EFL Cup not in OpenPlay coverage.csv
+fa_cup,2019/20,understat,0,0,0,,not_applicable,unknown,,Understat does not cover this competition
+fa_cup,2020/21,openplay,unknown,unknown,unknown,,not_applicable,unknown,,FA Cup/EFL Cup not in OpenPlay coverage.csv
+fa_cup,2020/21,understat,0,0,0,,not_applicable,unknown,,Understat does not cover this competition
+fa_cup,2021/22,openplay,unknown,unknown,unknown,,not_applicable,unknown,,FA Cup/EFL Cup not in OpenPlay coverage.csv
+fa_cup,2021/22,understat,0,0,0,,not_applicable,unknown,,Understat does not cover this competition
+fa_cup,2022/23,openplay,unknown,unknown,unknown,,not_applicable,unknown,,FA Cup/EFL Cup not in OpenPlay coverage.csv
+fa_cup,2022/23,understat,0,0,0,,not_applicable,unknown,,Understat does not cover this competition
+fa_cup,2023/24,openplay,unknown,unknown,unknown,,not_applicable,unknown,,FA Cup/EFL Cup not in OpenPlay coverage.csv
+fa_cup,2023/24,understat,0,0,0,,not_applicable,unknown,,Understat does not cover this competition
+fa_cup,2024/25,openplay,unknown,unknown,unknown,,not_applicable,unknown,,FA Cup/EFL Cup not in OpenPlay coverage.csv
+fa_cup,2024/25,understat,0,0,0,,not_applicable,unknown,,Understat does not cover this competition
+fa_cup,2025/26,openplay,unknown,unknown,unknown,,not_applicable,unknown,,FA Cup/EFL Cup not in OpenPlay coverage.csv
+fa_cup,2025/26,understat,0,0,0,,not_applicable,unknown,,Understat does not cover this competition
+efl_cup,2017/18,openplay,unknown,unknown,unknown,,not_applicable,unknown,,FA Cup/EFL Cup not in OpenPlay coverage.csv
+efl_cup,2017/18,understat,0,0,0,,not_applicable,unknown,,Understat does not cover this competition
+efl_cup,2018/19,openplay,unknown,unknown,unknown,,not_applicable,unknown,,FA Cup/EFL Cup not in OpenPlay coverage.csv
+efl_cup,2018/19,understat,0,0,0,,not_applicable,unknown,,Understat does not cover this competition
+efl_cup,2019/20,openplay,unknown,unknown,unknown,,not_applicable,unknown,,FA Cup/EFL Cup not in OpenPlay coverage.csv
+efl_cup,2019/20,understat,0,0,0,,not_applicable,unknown,,Understat does not cover this competition
+efl_cup,2020/21,openplay,unknown,unknown,unknown,,not_applicable,unknown,,FA Cup/EFL Cup not in OpenPlay coverage.csv
+efl_cup,2020/21,understat,0,0,0,,not_applicable,unknown,,Understat does not cover this competition
+efl_cup,2021/22,openplay,unknown,unknown,unknown,,not_applicable,unknown,,FA Cup/EFL Cup not in OpenPlay coverage.csv
+efl_cup,2021/22,understat,0,0,0,,not_applicable,unknown,,Understat does not cover this competition
+efl_cup,2022/23,openplay,unknown,unknown,unknown,,not_applicable,unknown,,FA Cup/EFL Cup not in OpenPlay coverage.csv
+efl_cup,2022/23,understat,0,0,0,,not_applicable,unknown,,Understat does not cover this competition
+efl_cup,2023/24,openplay,unknown,unknown,unknown,,not_applicable,unknown,,FA Cup/EFL Cup not in OpenPlay coverage.csv
+efl_cup,2023/24,understat,0,0,0,,not_applicable,unknown,,Understat does not cover this competition
+efl_cup,2024/25,openplay,unknown,unknown,unknown,,not_applicable,unknown,,FA Cup/EFL Cup not in OpenPlay coverage.csv
+efl_cup,2024/25,understat,0,0,0,,not_applicable,unknown,,Understat does not cover this competition
+efl_cup,2025/26,openplay,unknown,unknown,unknown,,not_applicable,unknown,,FA Cup/EFL Cup not in OpenPlay coverage.csv
+efl_cup,2025/26,understat,0,0,0,,not_applicable,unknown,,Understat does not cover this competition
