@@ -1,0 +1,830 @@
+<title>Man Utd xG Analytics</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+
+<style>
+:root {
+  --bg:      #f4f4f5;
+  --surface: #ffffff;
+  --fg:      #191919;
+  --fg2:     #666666;
+  --grid:    #e7e7e7;
+  --axis:    #c2c2c2;
+  --border:  rgba(11,11,11,.10);
+  --s1:      #257de0;
+  --s2:      #f47230;
+  --s3:      #00b894;
+  --s8:      #ec4647;
+  --pos:     #006c10;
+  --neg:     #ec4647;
+  --accent:  #da020b;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:      #0b0b0b;
+    --surface: #191919;
+    --fg:      #efefef;
+    --fg2:     #9c9c9c;
+    --grid:    #303030;
+    --axis:    #474747;
+    --border:  rgba(255,255,255,.10);
+    --s1:      #338ced;
+    --s2:      #e76624;
+    --s3:      #00a888;
+    --s8:      #eb6263;
+    --pos:     #53c556;
+    --neg:     #eb6263;
+    --accent:  #ff4a52;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg:      #0b0b0b;
+  --surface: #191919;
+  --fg:      #efefef;
+  --fg2:     #9c9c9c;
+  --grid:    #303030;
+  --axis:    #474747;
+  --border:  rgba(255,255,255,.10);
+  --s1:      #338ced;
+  --s2:      #e76624;
+  --s3:      #00a888;
+  --s8:      #eb6263;
+  --pos:     #53c556;
+  --neg:     #eb6263;
+  --accent:  #ff4a52;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  padding-left:  max(16px, env(safe-area-inset-left,  0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 24px;
+}
+
+.wrap { max-width: 1080px; margin: 0 auto; }
+
+/* ── Header ── */
+.hdr {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.hdr-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px; height: 36px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  flex-shrink: 0;
+  margin-right: 10px;
+  letter-spacing: -1px;
+}
+.hdr-title {
+  font-size: 20px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+}
+.hdr-sub { font-size: 12px; color: var(--fg2); margin-top: 3px; }
+
+.theme-btn {
+  flex-shrink: 0;
+  margin-top: 2px;
+  padding: 5px 14px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--fg2);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: color .15s;
+}
+.theme-btn:hover { color: var(--fg); }
+
+/* ── KPI row ── */
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+@media (max-width: 540px) { .kpi-row { grid-template-columns: repeat(2, 1fr); } }
+
+.kpi {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px 12px;
+}
+.kpi-lbl {
+  font-size: 11px;
+  color: var(--fg2);
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  margin-bottom: 5px;
+}
+.kpi-val {
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+.kpi-note { font-size: 11px; color: var(--fg2); margin-top: 3px; }
+.kpi-note.pos { color: var(--pos); }
+.kpi-note.neg { color: var(--neg); }
+
+/* ── Charts grid ── */
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+@media (max-width: 680px) { .grid { grid-template-columns: 1fr; } }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px 18px 14px;
+  min-width: 0;
+}
+.full { grid-column: 1 / -1; }
+
+.c-title { font-size: 13px; font-weight: 600; }
+.c-sub   { font-size: 11px; color: var(--fg2); margin-top: 2px; margin-bottom: 10px; }
+
+.legend {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.leg-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--fg2);
+}
+.leg-sw {
+  width: 10px; height: 10px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.chart-wrap { position: relative; width: 100%; }
+
+/* ── Players table ── */
+.p-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.p-tbl th {
+  text-align: left;
+  color: var(--fg2);
+  font-weight: 500;
+  padding: 0 6px 8px 0;
+  border-bottom: 1px solid var(--grid);
+  white-space: nowrap;
+}
+.p-tbl th:not(:first-child) { text-align: right; }
+.p-tbl td {
+  padding: 7px 6px 7px 0;
+  border-bottom: 1px solid var(--grid);
+  vertical-align: middle;
+}
+.p-tbl td:not(:first-child) { text-align: right; }
+.p-tbl tr:last-child td { border-bottom: none; }
+.bar-cell { width: 68px; }
+.db {
+  display: inline-block;
+  height: 8px;
+  border-radius: 999px;
+  vertical-align: middle;
+}
+.db-pos { background: var(--s1); }
+.db-neg { background: var(--s8); }
+
+/* ── Footer ── */
+.footer {
+  margin-top: 24px;
+  font-size: 11px;
+  color: var(--fg2);
+  text-align: center;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+</style>
+
+<div class="wrap">
+
+<!-- Header -->
+<header class="hdr">
+  <div>
+    <div class="hdr-title">
+      <span class="hdr-logo">MU</span>
+      Man Utd xG Analytics
+    </div>
+    <div class="hdr-sub">Premier League 2017/18 – 2025/26 · Expected Goals · OpenPlay v0.1.0</div>
+  </div>
+  <button class="theme-btn" id="theme-btn" onclick="toggleTheme()">Dark mode</button>
+</header>
+
+<!-- KPI tiles -->
+<section class="kpi-row" aria-label="Season summary">
+  <div class="kpi">
+    <div class="kpi-lbl">PL shots</div>
+    <div class="kpi-val">4,883</div>
+    <div class="kpi-note">9 seasons</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-lbl">Total xG</div>
+    <div class="kpi-val">518.3</div>
+    <div class="kpi-note">57.6 avg / season</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-lbl">Goals scored</div>
+    <div class="kpi-val">544</div>
+    <div class="kpi-note">60.4 avg / season</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-lbl">Goals vs xG</div>
+    <div class="kpi-val">+25.7</div>
+    <div class="kpi-note pos">outperforming model</div>
+  </div>
+</section>
+
+<!-- Charts -->
+<div class="grid">
+
+  <!-- Season trend -->
+  <div class="card">
+    <div class="c-title">Season xG &amp; Goals</div>
+    <div class="c-sub">Premier League · 9 seasons</div>
+    <div class="legend">
+      <div class="leg-item"><div class="leg-sw" id="sw-xg"></div>xG</div>
+      <div class="leg-item"><div class="leg-sw" id="sw-goals"></div>Goals</div>
+    </div>
+    <div class="chart-wrap" style="height:200px">
+      <canvas id="c-season" aria-label="Season xG and goals line chart"></canvas>
+    </div>
+  </div>
+
+  <!-- Goals-xG diverging -->
+  <div class="card">
+    <div class="c-title">Goals vs xG by Season</div>
+    <div class="c-sub">Over- / under-performance · blue = over, red = under</div>
+    <div class="chart-wrap" style="height:220px">
+      <canvas id="c-delta" aria-label="Goals minus xG diverging bar chart"></canvas>
+    </div>
+  </div>
+
+  <!-- Game state xG/90 -->
+  <div class="card">
+    <div class="c-title">xG / 90 by Game State</div>
+    <div class="c-sub">All competitions · exposure-adjusted</div>
+    <div class="chart-wrap" style="height:200px">
+      <canvas id="c-state-xg" aria-label="Game state xG per 90 bar chart"></canvas>
+    </div>
+  </div>
+
+  <!-- Game state exposure -->
+  <div class="card">
+    <div class="c-title">Time in Each Game State</div>
+    <div class="c-sub">All competitions · estimated minutes played</div>
+    <div class="chart-wrap" style="height:200px">
+      <canvas id="c-state-exp" aria-label="Game state exposure bar chart"></canvas>
+    </div>
+  </div>
+
+  <!-- Manager comparison -->
+  <div class="card">
+    <div class="c-title">Manager Comparison</div>
+    <div class="c-sub">PL clean seasons only · per-match averages</div>
+    <div class="legend">
+      <div class="leg-item"><div class="leg-sw" id="sw-m-xg"></div>xG / match</div>
+      <div class="leg-item"><div class="leg-sw" id="sw-m-g"></div>Goals / match</div>
+    </div>
+    <div class="chart-wrap" style="height:200px">
+      <canvas id="c-mgr" aria-label="Manager comparison grouped bar chart"></canvas>
+    </div>
+  </div>
+
+  <!-- Players table -->
+  <div class="card">
+    <div class="c-title">Top Players by xG Share</div>
+    <div class="c-sub">PL · min 20 shots · goals above expected</div>
+    <table class="p-tbl" id="p-tbl" aria-label="Player statistics">
+      <thead>
+        <tr>
+          <th>Player</th>
+          <th>xG</th>
+          <th>G</th>
+          <th>G − xG</th>
+          <th class="bar-cell" style="text-align:left;padding-left:4px">Perf.</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <!-- Time bins -->
+  <div class="card">
+    <div class="c-title">Goals by Time Interval</div>
+    <div class="c-sub">PL · xG and goals per 15-minute bin</div>
+    <div class="legend">
+      <div class="leg-item"><div class="leg-sw" id="sw-tb-xg"></div>xG</div>
+      <div class="leg-item"><div class="leg-sw" id="sw-tb-g"></div>Goals</div>
+    </div>
+    <div class="chart-wrap" style="height:200px">
+      <canvas id="c-time" aria-label="Goals by time interval grouped bar chart"></canvas>
+    </div>
+  </div>
+
+  <!-- Calibration -->
+  <div class="card">
+    <div class="c-title">xG Model Calibration</div>
+    <div class="c-sub">PL · predicted vs observed goal rate · dot size = sample</div>
+    <div class="chart-wrap" style="height:220px">
+      <canvas id="c-cal" aria-label="xG calibration scatter chart"></canvas>
+    </div>
+  </div>
+
+</div>
+
+<footer class="footer">
+  Data: OpenPlay v0.1.0 · Premier League 2017/18–2025/26 · xG values are model-specific and must not be merged across providers
+</footer>
+
+</div><!-- .wrap -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+// ── Data ──────────────────────────────────────────────────────────────────────
+
+const SEASONS = ['17/18','18/19','19/20','20/21','21/22','22/23','23/24','24/25','25/26'];
+
+const SEASON_DATA = [
+  { s:'17/18', shots:512, xG:56.0, goals:67, delta:11.0,  mgr:'Mourinho',           split:false },
+  { s:'18/19', shots:526, xG:62.0, goals:65, delta:3.0,   mgr:'Mourinho / OGS',     split:true  },
+  { s:'19/20', shots:544, xG:59.2, goals:65, delta:5.8,   mgr:'OGS',                split:false },
+  { s:'20/21', shots:526, xG:54.5, goals:70, delta:15.5,  mgr:'OGS',                split:false },
+  { s:'21/22', shots:508, xG:51.1, goals:56, delta:4.9,   mgr:'OGS / Rangnick',     split:true  },
+  { s:'22/23', shots:593, xG:56.9, goals:56, delta:-0.9,  mgr:'ten Hag',            split:false },
+  { s:'23/24', shots:550, xG:58.3, goals:57, delta:-1.3,  mgr:'ten Hag',            split:false },
+  { s:'24/25', shots:528, xG:53.6, goals:42, delta:-11.6, mgr:'ten Hag / Amorim',   split:true  },
+  { s:'25/26', shots:596, xG:66.7, goals:66, delta:-0.7,  mgr:'Amorim',             split:false },
+];
+
+const GAME_STATES = [
+  { state:'Leading',  xg90:1.78, exp:10898, shots:1843, xG:215.6, goals:239 },
+  { state:'Drawing',  xg90:1.25, exp:21638, shots:2916, xG:301.6, goals:313 },
+  { state:'Trailing', xg90:1.54, exp:8246,  shots:1384, xG:140.9, goals:148 },
+];
+
+const MANAGERS = [
+  { name:'Mourinho', matches:38, xG:56.0,  goals:67,  delta:11.0  },
+  { name:'OGS',      matches:76, xG:113.7, goals:135, delta:21.3  },
+  { name:'ten Hag',  matches:76, xG:115.2, goals:113, delta:-2.2  },
+  { name:'Amorim',   matches:38, xG:66.7,  goals:66,  delta:-0.7  },
+];
+
+const PLAYERS = [
+  { name:'B. Fernandes', xG:63.5, goals:71, delta:7.5,  shots:620 },
+  { name:'M. Rashford',  xG:60.1, goals:77, delta:16.9, shots:527 },
+  { name:'A. Martial',   xG:34.2, goals:48, delta:13.8, shots:249 },
+  { name:'P. Pogba',     xG:29.6, goals:24, delta:-5.6, shots:265 },
+];
+
+const TIME_BINS = [
+  { lbl:"0–15'",  xG:68.9, goals:59, delta:-9.9  },
+  { lbl:"16–30'", xG:77.5, goals:79, delta:1.5   },
+  { lbl:"31–45'", xG:76.8, goals:85, delta:8.2   },
+  { lbl:"46–60'", xG:93.5, goals:96, delta:2.5   },
+  { lbl:"61–75'", xG:89.3, goals:95, delta:5.7   },
+  { lbl:"76–90'", xG:76.7, goals:96, delta:19.3  },
+  { lbl:"90+'",   xG:39.8, goals:39, delta:-0.8  },
+];
+
+const CALIBRATION = [
+  { mean_xG:0.056, obs:0.059, n:3691 },
+  { mean_xG:0.164, obs:0.202, n:774  },
+  { mean_xG:0.283, obs:0.250, n:192  },
+  { mean_xG:0.405, obs:0.412, n:68   },
+  { mean_xG:0.531, obs:0.400, n:40   },
+  { mean_xG:0.661, obs:0.385, n:26   },
+  { mean_xG:0.747, obs:0.790, n:81   },
+  { mean_xG:0.889, obs:0.600, n:5    },
+];
+
+// ── Theme ─────────────────────────────────────────────────────────────────────
+
+function isDark() {
+  const dt = document.documentElement.dataset.theme;
+  if (dt === 'dark') return true;
+  if (dt === 'light') return false;
+  return window.matchMedia('(prefers-color-scheme: dark)').matches;
+}
+
+function C() {
+  const d = isDark();
+  return {
+    s1: d ? '#338ced' : '#257de0',
+    s2: d ? '#e76624' : '#f47230',
+    s3: d ? '#00a888' : '#00b894',
+    s8: d ? '#eb6263' : '#ec4647',
+    fg:  d ? '#efefef' : '#191919',
+    fg2: d ? '#9c9c9c' : '#666666',
+    surface: d ? '#191919' : '#ffffff',
+    grid: d ? '#303030' : '#e7e7e7',
+    axis: d ? '#474747' : '#c2c2c2',
+  };
+}
+
+function toggleTheme() {
+  const root = document.documentElement;
+  root.dataset.theme = isDark() ? 'light' : 'dark';
+  document.getElementById('theme-btn').textContent = isDark() ? 'Light mode' : 'Dark mode';
+  renderAll();
+}
+
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+  if (!document.documentElement.dataset.theme) renderAll();
+});
+
+// ── Chart defaults ────────────────────────────────────────────────────────────
+
+const CHARTS = {};
+
+function baseOpts(yTitle) {
+  const c = C();
+  const opts = {
+    responsive: true,
+    maintainAspectRatio: false,
+    animation: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: c.surface,
+        titleColor: c.fg,
+        bodyColor: c.fg2,
+        borderColor: c.axis,
+        borderWidth: 1,
+        padding: 10,
+        cornerRadius: 8,
+        boxPadding: 4,
+      },
+    },
+    scales: {
+      x: {
+        ticks: { color: c.fg2, font: { size: 11 } },
+        grid: { color: c.grid, lineWidth: 1 },
+        border: { color: c.axis },
+      },
+      y: {
+        ticks: { color: c.fg2, font: { size: 11 } },
+        grid: { color: c.grid, lineWidth: 1 },
+        border: { color: c.axis },
+      },
+    },
+  };
+  if (yTitle) {
+    opts.scales.y.title = { display: true, text: yTitle, color: c.fg2, font: { size: 11 } };
+  }
+  return opts;
+}
+
+function mk(id) {
+  const el = document.getElementById(id);
+  if (CHARTS[id]) CHARTS[id].destroy();
+  return el.getContext('2d');
+}
+
+// ── Swatches ──────────────────────────────────────────────────────────────────
+
+function updateSwatches() {
+  const c = C();
+  const set = (id, color) => {
+    const el = document.getElementById(id);
+    if (el) el.style.background = color;
+  };
+  set('sw-xg', c.s1);     set('sw-goals', c.s2);
+  set('sw-m-xg', c.s1);   set('sw-m-g', c.s2);
+  set('sw-tb-xg', c.s1);  set('sw-tb-g', c.s2);
+}
+
+// ── Chart renders ─────────────────────────────────────────────────────────────
+
+function renderSeason() {
+  const c = C();
+  const opts = baseOpts('xG / Goals');
+  opts.scales.y.min = 36;
+  opts.scales.y.max = 84;
+  opts.plugins.tooltip.callbacks = {
+    title: (items) => `${items[0].label} · ${SEASON_DATA[items[0].dataIndex].mgr}`,
+    label: (item) => `  ${item.dataset.label}: ${item.parsed.y.toFixed(1)}`,
+  };
+  CHARTS['c-season'] = new Chart(mk('c-season'), {
+    type: 'line',
+    data: {
+      labels: SEASONS,
+      datasets: [
+        {
+          label: 'xG',
+          data: SEASON_DATA.map(d => d.xG),
+          borderColor: c.s1,
+          backgroundColor: c.s1 + '18',
+          borderWidth: 2,
+          pointRadius: 4, pointHoverRadius: 6,
+          pointBackgroundColor: c.s1,
+          pointBorderColor: c.surface, pointBorderWidth: 2,
+          tension: 0.3, fill: false,
+        },
+        {
+          label: 'Goals',
+          data: SEASON_DATA.map(d => d.goals),
+          borderColor: c.s2,
+          backgroundColor: c.s2 + '18',
+          borderWidth: 2,
+          pointRadius: 4, pointHoverRadius: 6,
+          pointBackgroundColor: c.s2,
+          pointBorderColor: c.surface, pointBorderWidth: 2,
+          tension: 0.3, fill: false,
+        },
+      ],
+    },
+    options: opts,
+  });
+}
+
+function renderDelta() {
+  const c = C();
+  const opts = baseOpts('Goals − xG');
+  opts.scales.y.min = -16;
+  opts.scales.y.max = 20;
+  opts.plugins.tooltip.callbacks = {
+    title: (items) => `${items[0].label} · ${SEASON_DATA[items[0].dataIndex].mgr}`,
+    label: (item) => {
+      const v = item.parsed.y;
+      return `  Goals − xG: ${v > 0 ? '+' : ''}${v.toFixed(1)}`;
+    },
+  };
+  CHARTS['c-delta'] = new Chart(mk('c-delta'), {
+    type: 'bar',
+    data: {
+      labels: SEASONS,
+      datasets: [{
+        label: 'Goals − xG',
+        data: SEASON_DATA.map(d => d.delta),
+        backgroundColor: SEASON_DATA.map(d => d.delta >= 0 ? c.s1 : c.s8),
+        borderRadius: (ctx) => {
+          const v = ctx.dataset.data[ctx.dataIndex];
+          return v >= 0
+            ? { topLeft: 4, topRight: 4, bottomLeft: 0, bottomRight: 0 }
+            : { topLeft: 0, topRight: 0, bottomLeft: 4, bottomRight: 4 };
+        },
+        borderSkipped: false,
+        maxBarThickness: 24,
+      }],
+    },
+    options: opts,
+  });
+}
+
+function renderStateXG() {
+  const c = C();
+  const opts = baseOpts('xG / 90 min');
+  opts.scales.y.min = 0;
+  opts.scales.y.max = 2.2;
+  opts.plugins.tooltip.callbacks = {
+    label: (item) => {
+      const gs = GAME_STATES[item.dataIndex];
+      return [`  xG / 90: ${gs.xg90.toFixed(2)}`, `  Shots: ${gs.shots.toLocaleString()}`, `  Goals: ${gs.goals}`];
+    },
+  };
+  CHARTS['c-state-xg'] = new Chart(mk('c-state-xg'), {
+    type: 'bar',
+    data: {
+      labels: GAME_STATES.map(d => d.state),
+      datasets: [{
+        label: 'xG / 90',
+        data: GAME_STATES.map(d => d.xg90),
+        backgroundColor: [c.s1, c.s2, c.s3],
+        borderRadius: 4,
+        maxBarThickness: 48,
+      }],
+    },
+    options: opts,
+  });
+}
+
+function renderStateExp() {
+  const c = C();
+  const total = GAME_STATES.reduce((s, d) => s + d.exp, 0);
+  const opts = baseOpts('Est. minutes');
+  opts.scales.y.min = 0;
+  opts.plugins.tooltip.callbacks = {
+    label: (item) => {
+      const gs = GAME_STATES[item.dataIndex];
+      const pct = (gs.exp / total * 100).toFixed(0);
+      return `  ${gs.exp.toLocaleString()} min  (${pct}% of total)`;
+    },
+  };
+  CHARTS['c-state-exp'] = new Chart(mk('c-state-exp'), {
+    type: 'bar',
+    data: {
+      labels: GAME_STATES.map(d => d.state),
+      datasets: [{
+        label: 'Minutes',
+        data: GAME_STATES.map(d => d.exp),
+        backgroundColor: [c.s1, c.s2, c.s3],
+        borderRadius: 4,
+        maxBarThickness: 48,
+      }],
+    },
+    options: opts,
+  });
+}
+
+function renderManager() {
+  const c = C();
+  const opts = baseOpts('Per match');
+  opts.scales.y.min = 0;
+  opts.scales.y.max = 2.3;
+  opts.plugins.tooltip.callbacks = {
+    title: (items) => MANAGERS[items[0].dataIndex].name,
+    label: (item) => {
+      const m = MANAGERS[item.dataIndex];
+      const delta = m.delta;
+      const dStr = (delta > 0 ? '+' : '') + delta.toFixed(1);
+      return [
+        `  ${item.dataset.label}: ${item.parsed.y.toFixed(2)}`,
+        `  Total G − xG: ${dStr}  (${m.matches} matches)`,
+      ];
+    },
+  };
+  CHARTS['c-mgr'] = new Chart(mk('c-mgr'), {
+    type: 'bar',
+    data: {
+      labels: MANAGERS.map(d => d.name),
+      datasets: [
+        {
+          label: 'xG / match',
+          data: MANAGERS.map(d => +(d.xG / d.matches).toFixed(2)),
+          backgroundColor: c.s1,
+          borderRadius: 4,
+          maxBarThickness: 20,
+        },
+        {
+          label: 'Goals / match',
+          data: MANAGERS.map(d => +(d.goals / d.matches).toFixed(2)),
+          backgroundColor: c.s2,
+          borderRadius: 4,
+          maxBarThickness: 20,
+        },
+      ],
+    },
+    options: opts,
+  });
+}
+
+function renderPlayers() {
+  const maxDelta = Math.max(...PLAYERS.map(p => Math.abs(p.delta)));
+  const tbody = document.querySelector('#p-tbl tbody');
+  tbody.innerHTML = PLAYERS.map(p => {
+    const bw = Math.round(Math.abs(p.delta) / maxDelta * 56);
+    const cls = p.delta >= 0 ? 'db-pos' : 'db-neg';
+    const dStr = (p.delta > 0 ? '+' : '') + p.delta.toFixed(1);
+    const dColor = p.delta >= 0 ? 'var(--pos)' : 'var(--neg)';
+    return `<tr>
+      <td>${p.name}</td>
+      <td>${p.xG.toFixed(1)}</td>
+      <td>${p.goals}</td>
+      <td style="color:${dColor}">${dStr}</td>
+      <td class="bar-cell" style="padding-left:4px"><span class="db ${cls}" style="width:${bw}px"></span></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderTime() {
+  const c = C();
+  const opts = baseOpts('Count');
+  opts.scales.y.min = 0;
+  opts.scales.y.max = 115;
+  opts.plugins.tooltip.callbacks = {
+    title: (items) => `${items[0].label}  ·  G−xG: ${TIME_BINS[items[0].dataIndex].delta > 0 ? '+' : ''}${TIME_BINS[items[0].dataIndex].delta.toFixed(1)}`,
+    label: (item) => `  ${item.dataset.label}: ${item.parsed.y.toFixed(item.datasetIndex === 0 ? 1 : 0)}`,
+  };
+  CHARTS['c-time'] = new Chart(mk('c-time'), {
+    type: 'bar',
+    data: {
+      labels: TIME_BINS.map(d => d.lbl),
+      datasets: [
+        {
+          label: 'xG',
+          data: TIME_BINS.map(d => +d.xG.toFixed(1)),
+          backgroundColor: c.s1,
+          borderRadius: 4,
+          maxBarThickness: 20,
+        },
+        {
+          label: 'Goals',
+          data: TIME_BINS.map(d => d.goals),
+          backgroundColor: c.s2,
+          borderRadius: 4,
+          maxBarThickness: 20,
+        },
+      ],
+    },
+    options: opts,
+  });
+}
+
+function renderCalibration() {
+  const c = C();
+  const opts = baseOpts('Observed goal rate');
+  opts.scales.x.min = 0;
+  opts.scales.x.max = 1;
+  opts.scales.x.title = { display: true, text: 'Mean xG (predicted)', color: c.fg2, font: { size: 11 } };
+  opts.scales.y.min = 0;
+  opts.scales.y.max = 1.05;
+  opts.plugins.tooltip.callbacks = {
+    title: () => 'xG bucket',
+    label: (item) => {
+      const d = item.raw;
+      return [`  Predicted: ${d.x.toFixed(3)}`, `  Observed: ${d.y.toFixed(3)}`, `  Shots: ${d.n.toLocaleString()}`];
+    },
+  };
+
+  const refPlugin = {
+    id: 'refLine',
+    beforeDraw(chart) {
+      const { ctx: ctx2, scales: { x: xS, y: yS } } = chart;
+      const col = C().axis;
+      ctx2.save();
+      ctx2.strokeStyle = col;
+      ctx2.lineWidth = 1;
+      ctx2.setLineDash([]);
+      ctx2.beginPath();
+      ctx2.moveTo(xS.getPixelForValue(0), yS.getPixelForValue(0));
+      ctx2.lineTo(xS.getPixelForValue(1), yS.getPixelForValue(1));
+      ctx2.stroke();
+      ctx2.restore();
+    },
+  };
+
+  CHARTS['c-cal'] = new Chart(mk('c-cal'), {
+    type: 'scatter',
+    data: {
+      datasets: [{
+        label: 'xG bucket',
+        data: CALIBRATION.map(d => ({ x: d.mean_xG, y: d.obs, n: d.n })),
+        backgroundColor: c.s1,
+        borderColor: c.surface,
+        borderWidth: 2,
+        pointRadius: CALIBRATION.map(d => Math.min(14, Math.max(5, Math.sqrt(d.n / 50)))),
+        pointHoverRadius: CALIBRATION.map(d => Math.min(16, Math.max(7, Math.sqrt(d.n / 50))) + 2),
+      }],
+    },
+    plugins: [refPlugin],
+    options: opts,
+  });
+}
+
+// ── Render all ────────────────────────────────────────────────────────────────
+
+function renderAll() {
+  updateSwatches();
+  renderSeason();
+  renderDelta();
+  renderStateXG();
+  renderStateExp();
+  renderManager();
+  renderPlayers();
+  renderTime();
+  renderCalibration();
+}
+
+// Set initial theme label and render
+document.getElementById('theme-btn').textContent = isDark() ? 'Light mode' : 'Dark mode';
+renderAll();
+</script>
