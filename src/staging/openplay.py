@@ -30,6 +30,17 @@ OUTCOME_MAP = {
     "OwnGoal": "goal",
 }
 
+SEASON_TO_CANONICAL = {
+    "1415": "2014/15", "1516": "2015/16", "1617": "2016/17",
+    "1718": "2017/18", "1819": "2018/19", "1920": "2019/20",
+    "2021": "2020/21", "2122": "2021/22", "2223": "2022/23",
+    "2324": "2023/24", "2425": "2024/25", "2526": "2025/26",
+}
+
+def _season_to_canonical(s: str) -> str:
+    return SEASON_TO_CANONICAL.get(s, s)
+
+
 PERIOD_MAP = {
     "FirstHalf": 1,
     "SecondHalf": 2,
@@ -70,7 +81,7 @@ def stage(raw: pd.DataFrame, source_file: str = "", extraction_version: str = "v
 
     # Match context
     out["match_date"]   = pd.NaT            # not in shots.parquet; join from matches table
-    out["season"]       = df["season"].astype(str)
+    out["season"]       = df["season"].astype(str).map(_season_to_canonical).fillna(df["season"].astype(str))
     out["competition"]  = df["comp"].map(COMP_MAP).fillna(df["comp"])
     out["home_team"]    = None              # not in shots.parquet; join from matches table
     out["away_team"]    = None
