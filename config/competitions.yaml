@@ -1,0 +1,52 @@
+# Competition registry — priority and expected coverage
+# Tier 1: Premier League, UCL, UEL
+# Tier 2: FA Cup, EFL/Carabao Cup
+# Tier 2 optional: Community Shield, UEFA Super Cup, other official one-offs
+
+competitions:
+  - id: premier_league
+    name: Premier League
+    tier: 1
+    seasons: [2017/18, 2018/19, 2019/20, 2020/21, 2021/22, 2022/23, 2023/24, 2024/25, 2025/26]
+    primary_analysis: true
+    league_benchmark: true
+
+  - id: ucl
+    name: UEFA Champions League
+    tier: 1
+    seasons: [2017/18, 2018/19, 2019/20, 2020/21, 2021/22, 2022/23, 2023/24, 2024/25, 2025/26]
+    primary_analysis: false
+    note: Include where source coverage is reliable; retain competition context
+
+  - id: uel
+    name: UEFA Europa League
+    tier: 1
+    seasons: [2017/18, 2018/19, 2019/20, 2020/21, 2021/22, 2022/23, 2023/24, 2024/25, 2025/26]
+    primary_analysis: false
+    note: Include where source coverage is reliable
+
+  - id: fa_cup
+    name: FA Cup
+    tier: 2
+    seasons: [2017/18, 2018/19, 2019/20, 2020/21, 2021/22, 2022/23, 2023/24, 2024/25, 2025/26]
+    primary_analysis: false
+    note: Audit coverage and add where reliable shot-level data exists
+
+  - id: efl_cup
+    name: EFL / Carabao Cup
+    tier: 2
+    seasons: [2017/18, 2018/19, 2019/20, 2020/21, 2021/22, 2022/23, 2023/24, 2024/25, 2025/26]
+    primary_analysis: false
+    note: Audit coverage and add where reliable shot-level data exists
+
+  - id: community_shield
+    name: Community Shield
+    tier: 2
+    optional: true
+    note: Include only when source coverage and definitions are dependable
+
+  - id: uefa_super_cup
+    name: UEFA Super Cup
+    tier: 2
+    optional: true
+    note: Include only when source coverage and definitions are dependable

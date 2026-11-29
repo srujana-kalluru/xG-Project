@@ -1,0 +1,30 @@
+# Data source registry — one entry per provider
+# Update after Phase 0 source-feasibility gate
+
+sources:
+  openplay:
+    label: "OpenPlay (StatsBomb community fork)"
+    repo_url: "https://github.com/nlbair/openplay"
+    licence: TBD            # Verify before use
+    xg_model_name: TBD
+    xg_model_version: TBD
+    access_method: TBD      # pip / clone / API
+    status: candidate       # candidate | confirmed | rejected
+
+  understat:
+    label: "Understat"
+    site_url: "https://understat.com/"
+    licence: TBD
+    xg_model_name: understat
+    xg_model_version: TBD
+    access_method: TBD      # scrape / xGTables archive
+    status: candidate
+
+  statsbomb_open:
+    label: "StatsBomb Open Data"
+    repo_url: "https://github.com/statsbomb/open-data"
+    licence: "CC BY-NC-SA 4.0 — non-commercial only"
+    xg_model_name: statsbomb_360
+    xg_model_version: TBD
+    access_method: "statsbombpy / direct clone"
+    status: candidate

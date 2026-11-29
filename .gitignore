@@ -1,0 +1,38 @@
+# Raw data and large analytical files — reproduce locally
+data/raw/
+data/db/analytics.duckdb
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb~
+
+# Environment / secrets
+.env
+*.env.*
+secrets.yaml
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/settings.json
+.idea/
+
+# Pytest
+.pytest_cache/
+.coverage
+htmlcov/
