@@ -39,7 +39,7 @@ All major unknowns from the initial feasibility assessment are now resolved:
 | Format | Parquet + zstd, DuckDB-native ✅ |
 | Package status | v0.1.0 preview — 5 commits, 0 stars ⚠️ |
 
-The only material risk is the xG model quality: Noah Bair's model is not peer-reviewed or publicly benchmarked. This is mitigated by using Understat as an independent calibration check on PL shots.
+The xG model risk has been substantially mitigated by an empirical benchmark: OpenPlay's `openplay_xg_v1` was compared against StatsBomb for 2015/16 PL Man United shots (the one overlapping season). Total xG agreed to within 0.5% (42.41 vs 42.20), per-shot xG was identical (0.098), and per-match distributions were near-identical. A distribution-shape caveat applies at the shot level in the 0.10–0.35 band. See `reports/source_feasibility/xg_benchmark_1516.md` for full results.
 
 #### Understat (https://understat.com/)
 
@@ -78,7 +78,7 @@ Schema and logic cross-check; no PL data extraction planned.
 
 ## Open questions for product owner
 
-1. **xG model risk:** Noah Bair's model is untested publicly. Is this acceptable as the primary xG source, with Understat serving as an independent check? Or should we wait for a benchmarked alternative?
+1. **xG model risk:** ~~Untested~~ **Empirically benchmarked** against StatsBomb 2015/16 — aggregate agrees to 0.5%. Distribution-shape caveat at the shot level documented in benchmark report. Risk reduced to Low-Medium. Remaining question: is 2015/16 a sufficient proxy for 2017/18–2025/26?
 2. **Understat ToS:** If scraping is not permitted, we lose the independent calibration source. Is that acceptable, or should we seek a licenced secondary source?
 3. **OpenPlay event data provenance:** The underlying match events are sourced from "public match pages" (source unnamed). Is this provenance acceptable for this project's intended use?
 4. **Cup competitions:** OpenPlay's FA Cup and EFL Cup coverage is unverified — needs `coverage.csv` inspection. If those competitions are not covered, should they be dropped from scope for this release?
