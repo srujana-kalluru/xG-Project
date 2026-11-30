@@ -1,138 +1,252 @@
-<title>Man Utd xG Dashboard</title>
+<title>Man Utd xG Analytics</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
 <style>
+/* ── TOKENS ── */
 :root {
-  --c1:#257de0; --c1a:#257de020;
-  --c2:#f47230; --c2a:#f4723020;
-  --c3:#00b894; --c3a:#00b89420;
-  --c4:#f2a600; --c4a:#f2a60020;
-  --bg:#f4f5f7; --surface:#ffffff; --surface2:#f0f1f4; --border:#e2e4e9;
-  --text:#1a1d27; --text2:#5a6478; --text3:#9ca3b0;
-  --pos:#1a9e4d; --neg:#d93025;
+  --bg:#0d0f14; --surface:#161b25; --surface2:#1e2535; --border:#252d3d;
+  --text:#e8edf5; --text2:#7a8499; --text3:#3d4760;
+  --red:#da291c; --gold:#fbe122; --green:#4ade80; --neg:#f87171;
+  --blue:#60a5fa; --orange:#f97316;
+  --grid:#1e2535; --shadow:0 1px 3px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.04);
+  color-scheme:dark;
+}
+:root[data-theme="light"] {
+  --bg:#f0f2f5; --surface:#ffffff; --surface2:#f4f5f8; --border:#dde1ea;
+  --text:#111827; --text2:#6b7280; --text3:#9ca3af;
+  --grid:#e5e7eb; --shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 1px rgba(0,0,0,.06);
   color-scheme:light;
 }
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --c1:#338ced; --c2:#e76624; --c3:#00a888; --c4:#e8a000;
-  --bg:#0d0f17; --surface:#151823; --surface2:#1e2130; --border:#272c40;
-  --text:#e4e8f4; --text2:#7a84a0; --text3:#3d4258;
-  color-scheme:dark;
-}}
-:root[data-theme="dark"]{
-  --c1:#338ced; --c2:#e76624; --c3:#00a888; --c4:#e8a000;
-  --bg:#0d0f17; --surface:#151823; --surface2:#1e2130; --border:#272c40;
-  --text:#e4e8f4; --text2:#7a84a0; --text3:#3d4258;
-  color-scheme:dark;
-}
-*{box-sizing:border-box; margin:0; padding:0;}
+*{box-sizing:border-box;margin:0;padding:0;}
 body{
-  background:var(--bg); color:var(--text);
-  font-family:Inter,system-ui,-apple-system,sans-serif;
-  font-size:14px; line-height:1.5;
+  background:var(--bg);color:var(--text);
+  font-family:Inter,system-ui,sans-serif;font-size:14px;line-height:1.5;
+  min-height:100dvh;
   padding-left:max(16px,env(safe-area-inset-left,0px));
   padding-right:max(16px,env(safe-area-inset-right,0px));
   padding-block:0;
-  min-height:100dvh;
 }
-/* ── Header ── */
-.hdr{display:flex;align-items:center;gap:12px;padding:14px 0 10px;border-bottom:1px solid var(--border);flex-wrap:wrap;}
-.hdr-brand{display:flex;align-items:center;gap:10px;}
-.hdr-crest{width:34px;height:34px;border-radius:50%;background:var(--c1);display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:700;flex-shrink:0;}
-.hdr-title{font-size:1rem;font-weight:600;}
-.hdr-sub{font-size:.72rem;color:var(--text2);}
-.theme-btn{margin-left:auto;background:var(--surface);border:1px solid var(--border);color:var(--text2);padding:5px 10px;border-radius:6px;cursor:pointer;font-size:.78rem;font-family:inherit;}
-.theme-btn:hover{color:var(--text);}
-/* ── Filter bar ── */
-.filter-bar{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);flex-wrap:wrap;}
-.fl{font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);white-space:nowrap;}
+
+/* ── HEADER ── */
+.hdr{
+  position:sticky;top:0;z-index:200;
+  background:var(--surface);border-bottom:1px solid var(--border);
+  padding:0 max(16px,env(safe-area-inset-left,0px));
+  display:flex;align-items:center;gap:16px;min-height:56px;
+  box-shadow:var(--shadow);
+}
+.hdr-brand{display:flex;align-items:center;gap:12px;border-left:3px solid var(--red);padding-left:12px;}
+.hdr-name{font-family:'Space Grotesk',sans-serif;font-size:.9rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text);}
+.hdr-sub{font-size:.68rem;color:var(--text2);margin-top:1px;}
+.hdr-actions{display:flex;align-items:center;gap:8px;margin-left:auto;}
+.icon-btn{
+  background:var(--surface2);border:1px solid var(--border);color:var(--text2);
+  padding:5px 11px;border-radius:7px;cursor:pointer;font-size:.75rem;font-family:inherit;
+  display:flex;align-items:center;gap:5px;white-space:nowrap;transition:color .15s;
+}
+.icon-btn:hover{color:var(--text);}
+
+/* ── FILTER BAR ── */
+.fbar{
+  background:var(--surface);border-bottom:1px solid var(--border);
+  padding:8px max(16px,env(safe-area-inset-left,0px));
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+}
+.fl{font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);}
 select.fsel{
-  appearance:none; background:var(--surface); border:1px solid var(--border);
-  color:var(--text); padding:5px 28px 5px 10px; border-radius:6px;
-  font-size:.8rem; cursor:pointer; font-family:inherit;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath fill='%23888' d='M5 7L0 2h10z'/%3E%3C/svg%3E");
-  background-repeat:no-repeat; background-position:right 8px center;
-  min-width:120px;
+  appearance:none;background:var(--surface2);border:1px solid var(--border);
+  color:var(--text);padding:5px 28px 5px 10px;border-radius:7px;
+  font-size:.78rem;cursor:pointer;font-family:inherit;min-width:130px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='%237a8499' d='M5 6L0 0h10z'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 9px center;
 }
-select.fsel:focus{outline:2px solid var(--c1);outline-offset:1px;}
-select.fsel:disabled{opacity:.45;cursor:default;}
-.f-sep{width:1px;height:16px;background:var(--border);flex-shrink:0;}
-.f-note{font-size:.7rem;color:var(--text3);}
-/* ── Tabs ── */
-.tab-nav{display:flex;gap:2px;padding:8px 0 0;overflow-x:auto;scrollbar-width:none;}
-.tab-nav::-webkit-scrollbar{display:none;}
-.tbtn{background:none;border:none;color:var(--text2);padding:7px 14px;border-radius:7px 7px 0 0;cursor:pointer;font-size:.82rem;font-weight:500;white-space:nowrap;font-family:inherit;border-bottom:2px solid transparent;transition:color .15s;}
-.tbtn:hover{color:var(--text);}
-.tbtn.active{color:var(--c1);border-bottom-color:var(--c1);}
-/* ── Tab panes ── */
-.pane{display:none;padding:20px 0 32px;}
+select.fsel:focus{outline:2px solid var(--red);outline-offset:1px;}
+select.fsel:disabled{opacity:.4;cursor:default;}
+.f-sep{width:1px;height:16px;background:var(--border);}
+.f-note{font-size:.69rem;color:var(--text3);}
+
+/* ── TABS ── */
+.tabs{
+  display:flex;gap:2px;padding:10px 0 0;overflow-x:auto;scrollbar-width:none;
+  border-bottom:1px solid var(--border);
+}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{
+  background:none;border:none;color:var(--text2);
+  padding:8px 16px;border-radius:8px 8px 0 0;cursor:pointer;
+  font-size:.82rem;font-weight:500;white-space:nowrap;font-family:inherit;
+  border-bottom:2px solid transparent;position:relative;top:1px;transition:color .15s;
+}
+.tab:hover{color:var(--text);}
+.tab.active{color:var(--red);border-bottom-color:var(--red);font-weight:600;}
+
+/* ── PANES ── */
+.pane{display:none;padding:20px 0 36px;}
 .pane.active{display:block;}
-/* ── Section headers ── */
-.sh{font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin:24px 0 10px;display:flex;align-items:center;gap:8px;}
+
+/* ── SECTION ── */
+.sh{font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.09em;color:var(--text3);margin:24px 0 10px;display:flex;align-items:center;gap:8px;}
 .sh:first-child{margin-top:0;}
 .sh-line{flex:1;height:1px;background:var(--border);}
-/* ── KPI tiles ── */
-.kpi-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-bottom:16px;}
-.kpi{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 15px;position:relative;}
-.kpi-label{font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text2);margin-bottom:4px;}
-.kpi-val{font-size:1.6rem;font-weight:600;line-height:1.1;letter-spacing:-.01em;}
-.kpi-delta{font-size:.72rem;margin-top:3px;color:var(--text2);}
-.kpi-delta.pos{color:var(--pos);}
-.kpi-delta.neg{color:var(--neg);}
-.kpi-accent{position:absolute;top:0;left:0;width:3px;height:100%;border-radius:10px 0 0 10px;}
-/* ── Chart grid ── */
-.cg{display:grid;gap:14px;margin-bottom:16px;}
+
+/* ── KPI TILES ── */
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:4px;}
+.kpi{
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:14px 16px 12px;position:relative;overflow:hidden;box-shadow:var(--shadow);
+}
+.kpi::before{content:'';position:absolute;left:0;top:0;width:3px;height:100%;background:var(--accent,var(--red));border-radius:12px 0 0 12px;}
+.kpi-label{font-size:.67rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--text2);margin-bottom:5px;}
+.kpi-val{font-family:'Space Grotesk',sans-serif;font-size:1.65rem;font-weight:700;line-height:1;color:var(--text);}
+.kpi-delta{font-size:.72rem;margin-top:4px;}
+.pos{color:var(--green);}
+.neg-c{color:var(--neg);}
+.note-pill{
+  display:inline-flex;align-items:center;gap:5px;
+  background:rgba(218,41,28,.12);color:var(--red);
+  border-radius:6px;padding:3px 10px;font-size:.7rem;font-weight:500;margin-bottom:14px;
+  border:1px solid rgba(218,41,28,.2);
+}
+
+/* ── GRID ── */
+.cg{display:grid;gap:14px;margin-bottom:4px;}
 .cg-1{grid-template-columns:1fr;}
 .cg-2{grid-template-columns:1fr 1fr;}
 .cg-3{grid-template-columns:1fr 1fr 1fr;}
-@media(max-width:680px){.cg-2,.cg-3{grid-template-columns:1fr;}}
-/* ── Chart card ── */
-.cc{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;}
-.cc-title{font-size:.82rem;font-weight:600;margin-bottom:1px;}
-.cc-sub{font-size:.7rem;color:var(--text2);margin-bottom:12px;}
-.cc canvas{display:block;}
-/* ── Table ── */
-.tbl-wrap{overflow-x:auto;border-radius:10px;border:1px solid var(--border);}
-table{width:100%;border-collapse:collapse;font-size:.8rem;}
-th{padding:9px 12px;font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--text2);border-bottom:1px solid var(--border);text-align:left;cursor:pointer;white-space:nowrap;user-select:none;background:var(--surface2);}
+@media(max-width:700px){.cg-2,.cg-3{grid-template-columns:1fr;}}
+
+/* ── CHART CARD ── */
+.cc{
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:16px;position:relative;box-shadow:var(--shadow);
+}
+.cc-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:2px;}
+.cc-title{font-family:'Space Grotesk',sans-serif;font-size:.82rem;font-weight:600;color:var(--text);}
+.cc-sub{font-size:.69rem;color:var(--text2);margin-bottom:12px;}
+.cc canvas{display:block;width:100%!important;}
+
+/* ── SETTINGS PANEL ── */
+.gear-btn{
+  background:none;border:none;color:var(--text3);cursor:pointer;
+  font-size:.85rem;padding:2px 4px;border-radius:4px;line-height:1;flex-shrink:0;margin-top:-1px;
+  transition:color .15s;
+}
+.gear-btn:hover{color:var(--text2);}
+.settings-panel{
+  position:absolute;top:40px;right:12px;
+  background:var(--surface2);border:1px solid var(--border);border-radius:9px;
+  padding:10px 14px;z-index:100;min-width:160px;box-shadow:0 8px 24px rgba(0,0,0,.4);
+  display:none;
+}
+.settings-panel.open{display:block;}
+.settings-panel label{display:flex;align-items:center;gap:7px;font-size:.75rem;color:var(--text2);cursor:pointer;padding:4px 0;}
+.settings-panel label:hover{color:var(--text);}
+.settings-panel input[type=checkbox]{accent-color:var(--red);width:13px;height:13px;}
+.sp-title{font-size:.67rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin-bottom:6px;}
+
+/* ── TABLES ── */
+.tbl-toolbar{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;}
+.tbl-search{
+  flex:1;min-width:140px;background:var(--surface2);border:1px solid var(--border);
+  color:var(--text);padding:6px 10px;border-radius:7px;font-size:.78rem;font-family:inherit;
+}
+.tbl-search:focus{outline:2px solid var(--red);outline-offset:1px;}
+.tbl-search::placeholder{color:var(--text3);}
+.cols-btn{
+  position:relative;background:var(--surface2);border:1px solid var(--border);
+  color:var(--text2);padding:5px 11px;border-radius:7px;cursor:pointer;
+  font-size:.75rem;font-family:inherit;white-space:nowrap;
+}
+.cols-btn:hover{color:var(--text);}
+.cols-popover{
+  position:absolute;top:calc(100% + 6px);right:0;
+  background:var(--surface2);border:1px solid var(--border);border-radius:9px;
+  padding:10px 14px;z-index:100;min-width:160px;box-shadow:0 8px 24px rgba(0,0,0,.4);
+  display:none;
+}
+.cols-popover.open{display:block;}
+.cols-popover label{display:flex;align-items:center;gap:7px;font-size:.75rem;color:var(--text2);cursor:pointer;padding:3px 0;}
+.cols-popover input[type=checkbox]{accent-color:var(--red);}
+
+.tbl-wrap{overflow-x:auto;border-radius:12px;border:1px solid var(--border);box-shadow:var(--shadow);}
+table{width:100%;border-collapse:collapse;font-size:.78rem;}
+th{
+  padding:9px 12px;font-size:.67rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--text2);border-bottom:1px solid var(--border);text-align:left;
+  cursor:pointer;white-space:nowrap;user-select:none;background:var(--surface2);
+}
 th:hover{color:var(--text);}
-th.asc::after{content:' ↑';}
-th.desc::after{content:' ↓';}
+th.asc::after{content:' ↑';opacity:.6;}
+th.desc::after{content:' ↓';opacity:.6;}
 td{padding:8px 12px;border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums;vertical-align:middle;}
 tr:last-child td{border-bottom:none;}
-tr:hover td{background:var(--surface2);}
-.dp{color:var(--pos);font-weight:600;}
+tbody tr:hover td{background:var(--surface2);}
+.dp{color:var(--green);font-weight:600;}
 .dn{color:var(--neg);font-weight:600;}
-.player-share{display:inline-block;height:5px;border-radius:3px;background:var(--c1);margin-left:4px;vertical-align:middle;}
-/* ── Legend ── */
-.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;}
-.litem{display:flex;align-items:center;gap:5px;font-size:.72rem;color:var(--text2);}
-.lswatch{width:10px;height:10px;border-radius:2px;flex-shrink:0;}
-/* ── Misc ── */
-.comp-badge{display:inline-block;padding:2px 7px;border-radius:12px;font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em;background:var(--surface2);color:var(--text2);margin-left:6px;}
-.note-pill{display:inline-flex;align-items:center;gap:5px;background:var(--c1a);color:var(--c1);border-radius:6px;padding:3px 9px;font-size:.7rem;font-weight:500;margin-bottom:12px;}
-.footer-row{padding:16px 0 8px;border-top:1px solid var(--border);font-size:.7rem;color:var(--text3);margin-top:16px;}
-.hhi-bar{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:8px 0;}
+.share-bar{display:inline-block;height:6px;border-radius:3px;background:var(--red);vertical-align:middle;margin-right:4px;}
+
+/* ── HHI BAR ── */
+.hhi-wrap{margin-bottom:16px;}
+.hhi-seg-bar{display:flex;height:16px;border-radius:8px;overflow:hidden;gap:1px;background:var(--border);}
 .hhi-seg{height:100%;}
+.hhi-labels{display:flex;gap:1px;margin-top:5px;}
+.hhi-lbl{font-size:.64rem;color:var(--text2);flex:1;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+/* ── COMPARE MODE ── */
+.compare-bar{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap;}
+.compare-toggle{
+  background:var(--surface2);border:1px solid var(--border);color:var(--text2);
+  padding:6px 14px;border-radius:7px;cursor:pointer;font-size:.78rem;font-family:inherit;
+  display:flex;align-items:center;gap:6px;transition:all .15s;
+}
+.compare-toggle.active{background:rgba(218,41,28,.15);border-color:var(--red);color:var(--red);}
+.compare-panel{display:none;padding:14px;background:var(--surface2);border-radius:12px;border:1px solid var(--border);margin-bottom:16px;}
+.compare-panel.open{display:block;}
+.compare-selects{display:flex;gap:12px;margin-bottom:14px;flex-wrap:wrap;}
+.compare-selects select{
+  flex:1;min-width:140px;background:var(--surface);border:1px solid var(--border);
+  color:var(--text);padding:6px 10px;border-radius:7px;font-size:.78rem;font-family:inherit;
+}
+.compare-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+@media(max-width:500px){.compare-cards{grid-template-columns:1fr;}}
+.compare-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;}
+.compare-card-name{font-family:'Space Grotesk',sans-serif;font-size:.9rem;font-weight:700;margin-bottom:10px;color:var(--text);}
+.compare-metric{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border);font-size:.78rem;}
+.compare-metric:last-child{border-bottom:none;}
+.compare-metric-label{color:var(--text2);}
+.compare-metric-val{font-weight:600;font-variant-numeric:tabular-nums;}
+
+/* ── FOOTER ── */
+.footer{padding:16px 0 10px;border-top:1px solid var(--border);font-size:.68rem;color:var(--text3);margin-top:16px;}
+
+/* ── MANAGER TILES ── */
+.mgr-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:4px;}
+.mgr-tile{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;position:relative;overflow:hidden;box-shadow:var(--shadow);}
+.mgr-tile::before{content:'';position:absolute;left:0;top:0;width:3px;height:100%;border-radius:12px 0 0 12px;}
+.mgr-name{font-family:'Space Grotesk',sans-serif;font-size:.8rem;font-weight:600;color:var(--text);margin-bottom:4px;}
+.mgr-stat{font-family:'Space Grotesk',sans-serif;font-size:1.5rem;font-weight:700;color:var(--text);line-height:1;}
+.mgr-sub{font-size:.69rem;color:var(--text2);margin-top:3px;}
 </style>
 
 <!-- HEADER -->
 <header class="hdr">
   <div class="hdr-brand">
-    <div class="hdr-crest">MU</div>
     <div>
-      <div class="hdr-title">Manchester United xG Analytics</div>
-      <div class="hdr-sub">2017/18 – 2025/26 · Premier League, Champions League, Europa League</div>
+      <div class="hdr-name">Manchester United</div>
+      <div class="hdr-sub">xG Analytics · 2017–2026</div>
     </div>
   </div>
-  <button class="theme-btn" onclick="toggleTheme()" id="themeBtnLabel">Dark mode</button>
+  <div class="hdr-actions">
+    <button class="icon-btn" id="themeBtn" onclick="toggleTheme()">☀ Light</button>
+  </div>
 </header>
 
 <!-- FILTERS -->
-<div class="filter-bar">
+<div class="fbar">
   <span class="fl">Competition</span>
   <select class="fsel" id="fComp" onchange="onFilterChange()">
-    <option value="all">All competitions</option>
+    <option value="all">All Competitions</option>
     <option value="premier_league" selected>Premier League</option>
     <option value="ucl">Champions League</option>
     <option value="uel">Europa League</option>
@@ -140,7 +254,7 @@ tr:hover td{background:var(--surface2);}
   <div class="f-sep"></div>
   <span class="fl">Season</span>
   <select class="fsel" id="fSeason" onchange="onFilterChange()">
-    <option value="all">All seasons</option>
+    <option value="all">All Seasons</option>
     <option value="2017/18">2017/18</option>
     <option value="2018/19">2018/19</option>
     <option value="2019/20">2019/20</option>
@@ -151,875 +265,925 @@ tr:hover td{background:var(--surface2);}
     <option value="2024/25">2024/25</option>
     <option value="2025/26">2025/26</option>
   </select>
-  <span class="f-note" id="filterNote"></span>
+  <span class="f-note" id="fNote"></span>
 </div>
 
 <!-- TABS -->
-<nav class="tab-nav">
-  <button class="tbtn active" onclick="switchTab('overview',this)">Overview</button>
-  <button class="tbtn" onclick="switchTab('gamestate',this)">Game State</button>
-  <button class="tbtn" onclick="switchTab('managers',this)">Managers</button>
-  <button class="tbtn" onclick="switchTab('players',this)">Players</button>
-  <button class="tbtn" onclick="switchTab('shots',this)">Shot Profile</button>
+<nav class="tabs">
+  <button class="tab active" data-tab="overview" onclick="switchTab(this)">Overview</button>
+  <button class="tab" data-tab="gamestate" onclick="switchTab(this)">Game State</button>
+  <button class="tab" data-tab="managers" onclick="switchTab(this)">Managers</button>
+  <button class="tab" data-tab="players" onclick="switchTab(this)">Players</button>
+  <button class="tab" data-tab="shots" onclick="switchTab(this)">Shot Profile</button>
 </nav>
 
-<!-- TAB: OVERVIEW -->
+<!-- ══════════ OVERVIEW ══════════ -->
 <div class="pane active" id="pane-overview">
   <div class="sh"><span>Summary</span><div class="sh-line"></div></div>
-  <div class="kpi-row" id="kpi-overview"></div>
+  <div class="kpi-row" id="kpi-ov"></div>
   <div class="sh"><span>Attacking output by season</span><div class="sh-line"></div></div>
   <div class="cg cg-1">
-    <div class="cc">
-      <div class="cc-title">xG vs Goals by Season</div>
-      <div class="cc-sub">Expected goals (blue) alongside actual goals (orange) — gap shows over/underperformance</div>
-      <div class="cc"><canvas id="ch-season-trend" height="90"></canvas></div>
+    <div class="cc" id="cc-trend">
+      <div class="cc-head">
+        <div><div class="cc-title">xG vs Goals by Season</div><div class="cc-sub">Expected goals (blue) vs actual goals (red) — gap shows finishing efficiency</div></div>
+        <button class="gear-btn" onclick="toggleSettings('sp-trend')">⚙</button>
+      </div>
+      <div class="settings-panel" id="sp-trend">
+        <div class="sp-title">Show / Hide</div>
+        <label><input type="checkbox" checked onchange="toggleDataset('ch-trend',0,this.checked)"> xG (blue)</label>
+        <label><input type="checkbox" checked onchange="toggleDataset('ch-trend',1,this.checked)"> Goals (red)</label>
+      </div>
+      <canvas id="ch-trend" height="85"></canvas>
     </div>
   </div>
   <div class="cg cg-2">
-    <div class="cc">
-      <div class="cc-title">Goals vs xG Delta (Δ Goals)</div>
-      <div class="cc-sub">Positive = overperformed xG model; negative = underperformed</div>
-      <div class="cc"><canvas id="ch-delta" height="160"></canvas></div>
+    <div class="cc" id="cc-delta">
+      <div class="cc-head">
+        <div><div class="cc-title">Goals vs xG Delta (Δ)</div><div class="cc-sub">Positive = overperformed model; negative = underperformed</div></div>
+        <button class="gear-btn" onclick="toggleSettings('sp-delta')">⚙</button>
+      </div>
+      <div class="settings-panel" id="sp-delta">
+        <div class="sp-title">Options</div>
+        <label><input type="checkbox" checked onchange="rerenderActive()"> Show zero line</label>
+      </div>
+      <canvas id="ch-delta" height="160"></canvas>
     </div>
-    <div class="cc">
-      <div class="cc-title">Home vs Away xG</div>
-      <div class="cc-sub" id="ha-sub">Expected goals split by venue — Premier League</div>
-      <div class="cc"><canvas id="ch-homeaway" height="160"></canvas></div>
+    <div class="cc" id="cc-ha">
+      <div class="cc-head">
+        <div><div class="cc-title">Home vs Away xG</div><div class="cc-sub" id="ha-sub">Expected goals by venue</div></div>
+        <button class="gear-btn" onclick="toggleSettings('sp-ha')">⚙</button>
+      </div>
+      <div class="settings-panel" id="sp-ha">
+        <div class="sp-title">Show / Hide</div>
+        <label><input type="checkbox" checked onchange="toggleDataset('ch-ha',0,this.checked)"> Home (red)</label>
+        <label><input type="checkbox" checked onchange="toggleDataset('ch-ha',1,this.checked)"> Away (blue)</label>
+      </div>
+      <canvas id="ch-ha" height="160"></canvas>
     </div>
   </div>
 </div>
 
-<!-- TAB: GAME STATE -->
+<!-- ══════════ GAME STATE ══════════ -->
 <div class="pane" id="pane-gamestate">
   <div class="sh"><span>Exposure-adjusted performance</span><div class="sh-line"></div></div>
   <div class="kpi-row" id="kpi-gs"></div>
   <div class="cg cg-2">
     <div class="cc">
-      <div class="cc-title">xG per 90 Minutes by Game State</div>
-      <div class="cc-sub">Exposure-normalised attacking output when leading, drawing or trailing</div>
-      <div class="cc"><canvas id="ch-gs-xg90" height="180"></canvas></div>
+      <div class="cc-head">
+        <div><div class="cc-title">xG / 90 by Game State</div><div class="cc-sub">Normalised attacking output when leading, drawing or trailing</div></div>
+        <button class="gear-btn" onclick="toggleSettings('sp-gs90')">⚙</button>
+      </div>
+      <div class="settings-panel" id="sp-gs90">
+        <div class="sp-title">Show / Hide</div>
+        <label><input type="checkbox" checked onchange="toggleDataset('ch-gs90',0,this.checked,'single')"> Leading</label>
+        <label><input type="checkbox" checked onchange="toggleDataset('ch-gs90',1,this.checked,'single')"> Drawing</label>
+        <label><input type="checkbox" checked onchange="toggleDataset('ch-gs90',2,this.checked,'single')"> Trailing</label>
+      </div>
+      <canvas id="ch-gs90" height="200"></canvas>
     </div>
     <div class="cc">
-      <div class="cc-title">Shot Volume by Game State</div>
-      <div class="cc-sub">Total shots taken in each state across selected period</div>
-      <div class="cc"><canvas id="ch-gs-shots" height="180"></canvas></div>
+      <div class="cc-head">
+        <div><div class="cc-title">Shot Volume by State (PL)</div><div class="cc-sub">Shots taken in each game state per season</div></div>
+        <button class="gear-btn" onclick="toggleSettings('sp-gsvol')">⚙</button>
+      </div>
+      <div class="settings-panel" id="sp-gsvol">
+        <div class="sp-title">Show / Hide</div>
+        <label><input type="checkbox" checked onchange="toggleDataset('ch-gsvol',0,this.checked)"> Leading</label>
+        <label><input type="checkbox" checked onchange="toggleDataset('ch-gsvol',1,this.checked)"> Drawing</label>
+        <label><input type="checkbox" checked onchange="toggleDataset('ch-gsvol',2,this.checked)"> Trailing</label>
+      </div>
+      <canvas id="ch-gsvol" height="200"></canvas>
     </div>
   </div>
-  <div class="sh"><span>Seasonal trends — Premier League</span><div class="sh-line"></div></div>
+  <div class="sh"><span>Seasonal trend — Premier League</span><div class="sh-line"></div></div>
   <div class="cg cg-1">
     <div class="cc">
-      <div class="cc-title">xG/90 Trend by Game State (PL)</div>
-      <div class="cc-sub">How exposure-adjusted attacking threat has shifted across each game state over nine Premier League seasons</div>
-      <div class="cc"><canvas id="ch-gs-trend" height="90"></canvas></div>
+      <div class="cc-head">
+        <div><div class="cc-title">xG/90 Trend by Game State (PL 2017–2026)</div><div class="cc-sub">How exposure-adjusted attacking threat shifts across nine seasons in each state</div></div>
+        <button class="gear-btn" onclick="toggleSettings('sp-gstrend')">⚙</button>
+      </div>
+      <div class="settings-panel" id="sp-gstrend">
+        <div class="sp-title">Show / Hide</div>
+        <label><input type="checkbox" checked onchange="toggleDataset('ch-gstrend',0,this.checked)"> Leading</label>
+        <label><input type="checkbox" checked onchange="toggleDataset('ch-gstrend',1,this.checked)"> Drawing</label>
+        <label><input type="checkbox" checked onchange="toggleDataset('ch-gstrend',2,this.checked)"> Trailing</label>
+      </div>
+      <canvas id="ch-gstrend" height="85"></canvas>
     </div>
   </div>
   <div class="cg cg-1">
     <div class="cc">
-      <div class="cc-title">Shots by Game State per Season (PL)</div>
-      <div class="cc-sub">Stacked shot volume split by game state — reveals how time is distributed each season</div>
-      <div class="cc"><canvas id="ch-gs-stacked" height="85"></canvas></div>
+      <div class="cc-head">
+        <div><div class="cc-title">Stacked Shot Distribution by State (PL)</div><div class="cc-sub">Proportion of shots taken in each game state per season</div></div>
+      </div>
+      <canvas id="ch-gsstack" height="80"></canvas>
     </div>
   </div>
 </div>
 
-<!-- TAB: MANAGERS -->
+<!-- ══════════ MANAGERS ══════════ -->
 <div class="pane" id="pane-managers">
-  <div class="note-pill">Premier League clean seasons only — split-manager seasons excluded</div>
-  <div class="sh"><span>Manager summary</span><div class="sh-line"></div></div>
-  <div class="kpi-row" id="kpi-mgr"></div>
+  <div class="note-pill">Premier League clean seasons only — split-manager eras excluded</div>
+  <div class="sh"><span>Manager eras</span><div class="sh-line"></div></div>
+  <div class="mgr-tiles" id="mgr-tiles"></div>
   <div class="cg cg-2">
     <div class="cc">
-      <div class="cc-title">xG / 90 by Game State per Manager</div>
-      <div class="cc-sub">Leading (blue), drawing (aqua), trailing (orange) — comparison within and across managers</div>
-      <div class="cc"><canvas id="ch-mgr-gs" height="200"></canvas></div>
+      <div class="cc-head">
+        <div><div class="cc-title">xG/90 by Game State per Manager</div><div class="cc-sub">Leading (blue) · Drawing (gold) · Trailing (red)</div></div>
+        <button class="gear-btn" onclick="toggleSettings('sp-mgrgs')">⚙</button>
+      </div>
+      <div class="settings-panel" id="sp-mgrgs">
+        <div class="sp-title">Show / Hide</div>
+        <label><input type="checkbox" checked onchange="toggleDataset('ch-mgrgs',0,this.checked)"> Leading</label>
+        <label><input type="checkbox" checked onchange="toggleDataset('ch-mgrgs',1,this.checked)"> Drawing</label>
+        <label><input type="checkbox" checked onchange="toggleDataset('ch-mgrgs',2,this.checked)"> Trailing</label>
+      </div>
+      <canvas id="ch-mgrgs" height="210"></canvas>
     </div>
     <div class="cc">
-      <div class="cc-title">Goals vs xG Performance</div>
-      <div class="cc-sub">Actual goals vs expected goals per season for each clean manager era</div>
-      <div class="cc"><canvas id="ch-mgr-perf" height="200"></canvas></div>
+      <div class="cc-head">
+        <div><div class="cc-title">Goals vs xG per Manager Era</div><div class="cc-sub">Actual goals (red) vs expected goals (blue) — per season average</div></div>
+        <button class="gear-btn" onclick="toggleSettings('sp-mgrperf')">⚙</button>
+      </div>
+      <div class="settings-panel" id="sp-mgrperf">
+        <div class="sp-title">Show / Hide</div>
+        <label><input type="checkbox" checked onchange="toggleDataset('ch-mgrperf',0,this.checked)"> xG</label>
+        <label><input type="checkbox" checked onchange="toggleDataset('ch-mgrperf',1,this.checked)"> Goals</label>
+      </div>
+      <canvas id="ch-mgrperf" height="210"></canvas>
     </div>
   </div>
   <div class="sh"><span>Detailed comparison</span><div class="sh-line"></div></div>
   <div class="tbl-wrap">
     <table id="tbl-mgr">
       <thead><tr>
-        <th onclick="sortTable('tbl-mgr',0)">Manager</th>
-        <th onclick="sortTable('tbl-mgr',1)">Seasons</th>
-        <th onclick="sortTable('tbl-mgr',2)">Matches</th>
-        <th onclick="sortTable('tbl-mgr',3)">Shots</th>
-        <th onclick="sortTable('tbl-mgr',4)">xG</th>
-        <th onclick="sortTable('tbl-mgr',5)">Goals</th>
-        <th onclick="sortTable('tbl-mgr',6)">Δ Goals</th>
-        <th onclick="sortTable('tbl-mgr',7)">xG/90 (L)</th>
-        <th onclick="sortTable('tbl-mgr',8)">xG/90 (D)</th>
-        <th onclick="sortTable('tbl-mgr',9)">xG/90 (T)</th>
+        <th onclick="sortTbl('tbl-mgr',0)">Manager</th>
+        <th onclick="sortTbl('tbl-mgr',1)">Seasons</th>
+        <th onclick="sortTbl('tbl-mgr',2)">Matches</th>
+        <th onclick="sortTbl('tbl-mgr',3)">Shots</th>
+        <th onclick="sortTbl('tbl-mgr',4)">xG</th>
+        <th onclick="sortTbl('tbl-mgr',5)">Goals</th>
+        <th onclick="sortTbl('tbl-mgr',6)">Δ Goals</th>
+        <th onclick="sortTbl('tbl-mgr',7)">xG/90 (L)</th>
+        <th onclick="sortTbl('tbl-mgr',8)">xG/90 (D)</th>
+        <th onclick="sortTbl('tbl-mgr',9)">xG/90 (T)</th>
       </tr></thead>
       <tbody id="tbody-mgr"></tbody>
     </table>
   </div>
 </div>
 
-<!-- TAB: PLAYERS -->
+<!-- ══════════ PLAYERS ══════════ -->
 <div class="pane" id="pane-players">
-  <div class="note-pill">Premier League all seasons · min 20 shots</div>
+  <div class="note-pill">Premier League · all seasons · min 20 shots</div>
   <div class="sh"><span>Squad concentration</span><div class="sh-line"></div></div>
-  <div class="kpi-row" id="kpi-players"></div>
+  <div class="kpi-row" id="kpi-pl"></div>
+  <div class="hhi-wrap">
+    <div class="sh"><span>xG share — top 6 players</span><div class="sh-line"></div></div>
+    <div class="hhi-seg-bar" id="hhi-bar"></div>
+    <div class="hhi-labels" id="hhi-labels"></div>
+  </div>
+  <div class="compare-bar">
+    <button class="compare-toggle" id="cmpBtn" onclick="toggleCompare()">⇄ Compare Players</button>
+  </div>
+  <div class="compare-panel" id="cmpPanel">
+    <div class="compare-selects">
+      <select id="cmpA" onchange="renderCompare()"></select>
+      <select id="cmpB" onchange="renderCompare()"></select>
+    </div>
+    <div class="compare-cards" id="cmpCards"></div>
+  </div>
   <div class="cg cg-2">
     <div class="cc">
-      <div class="cc-title">Top 15 Players by Shot Volume</div>
-      <div class="cc-sub">Bar length = total shots; colour = goals vs xG delta (blue = overperform, orange = underperform)</div>
-      <div class="cc"><canvas id="ch-players-bar" height="260"></canvas></div>
+      <div class="cc-head">
+        <div><div class="cc-title">Top 15 Players by Shot Volume</div><div class="cc-sub">Green = outperformed xG · Red = underperformed xG</div></div>
+        <button class="gear-btn" onclick="toggleSettings('sp-plshots')">⚙</button>
+      </div>
+      <div class="settings-panel" id="sp-plshots">
+        <div class="sp-title">Sort by</div>
+        <label><input type="radio" name="plSort" value="shots" checked onchange="renderPlayers()"> Shot volume</label>
+        <label><input type="radio" name="plSort" value="xG" onchange="renderPlayers()"> xG</label>
+        <label><input type="radio" name="plSort" value="goals" onchange="renderPlayers()"> Goals</label>
+      </div>
+      <canvas id="ch-plshots" height="270"></canvas>
     </div>
     <div class="cc">
-      <div class="cc-title">Goals vs xG Delta — Top 20</div>
-      <div class="cc-sub">Over/underperformance relative to xG model (positive = more goals than expected)</div>
-      <div class="cc"><canvas id="ch-players-delta" height="260"></canvas></div>
+      <div class="cc-head">
+        <div><div class="cc-title">Goals vs xG Delta — Top 20</div><div class="cc-sub">Over/underperformance vs xG model</div></div>
+      </div>
+      <canvas id="ch-pldelta" height="270"></canvas>
     </div>
   </div>
   <div class="sh"><span>Full player table</span><div class="sh-line"></div></div>
+  <div class="tbl-toolbar">
+    <input class="tbl-search" id="plSearch" placeholder="Search players…" oninput="filterPlayerTable()">
+    <div style="position:relative">
+      <button class="cols-btn" onclick="toggleColPopover()">Columns ▾</button>
+      <div class="cols-popover" id="colPopover">
+        <div class="sp-title" style="margin-bottom:6px">Show columns</div>
+        <label><input type="checkbox" data-col="0" checked onchange="updateColVis()"> Player</label>
+        <label><input type="checkbox" data-col="1" checked onchange="updateColVis()"> Shots</label>
+        <label><input type="checkbox" data-col="2" checked onchange="updateColVis()"> xG</label>
+        <label><input type="checkbox" data-col="3" checked onchange="updateColVis()"> Goals</label>
+        <label><input type="checkbox" data-col="4" checked onchange="updateColVis()"> Δ Goals</label>
+        <label><input type="checkbox" data-col="5" checked onchange="updateColVis()"> Conv %</label>
+        <label><input type="checkbox" data-col="6" checked onchange="updateColVis()"> xG/Shot</label>
+        <label><input type="checkbox" data-col="7" checked onchange="updateColVis()"> xG Share</label>
+      </div>
+    </div>
+  </div>
   <div class="tbl-wrap">
     <table id="tbl-players">
       <thead><tr>
-        <th onclick="sortTable('tbl-players',0)">Player</th>
-        <th onclick="sortTable('tbl-players',1)">Shots</th>
-        <th onclick="sortTable('tbl-players',2)">xG</th>
-        <th onclick="sortTable('tbl-players',3)">Goals</th>
-        <th onclick="sortTable('tbl-players',4)">Δ Goals</th>
-        <th onclick="sortTable('tbl-players',5)">Conv %</th>
-        <th onclick="sortTable('tbl-players',6)">xG/Shot</th>
-        <th onclick="sortTable('tbl-players',7)">xG Share</th>
+        <th onclick="sortTbl('tbl-players',0)">Player</th>
+        <th onclick="sortTbl('tbl-players',1)">Shots</th>
+        <th onclick="sortTbl('tbl-players',2)">xG</th>
+        <th onclick="sortTbl('tbl-players',3)">Goals</th>
+        <th onclick="sortTbl('tbl-players',4)">Δ Goals</th>
+        <th onclick="sortTbl('tbl-players',5)">Conv %</th>
+        <th onclick="sortTbl('tbl-players',6)">xG/Shot</th>
+        <th onclick="sortTbl('tbl-players',7)">xG Share</th>
       </tr></thead>
       <tbody id="tbody-players"></tbody>
     </table>
   </div>
 </div>
 
-<!-- TAB: SHOT PROFILE -->
+<!-- ══════════ SHOT PROFILE ══════════ -->
 <div class="pane" id="pane-shots">
-  <div class="note-pill">Premier League · filtered by season above</div>
-  <div class="kpi-row" id="kpi-shots"></div>
+  <div class="note-pill">Premier League · filtered by season selector above</div>
+  <div class="kpi-row" id="kpi-sh"></div>
   <div class="cg cg-2">
     <div class="cc">
-      <div class="cc-title">Shot Situation Breakdown</div>
-      <div class="cc-sub">Shots and goals by how the chance was created</div>
-      <div class="cc"><canvas id="ch-sit" height="200"></canvas></div>
+      <div class="cc-head">
+        <div><div class="cc-title">By Situation</div><div class="cc-sub">How chances were created</div></div>
+        <button class="gear-btn" onclick="toggleSettings('sp-sit')">⚙</button>
+      </div>
+      <div class="settings-panel" id="sp-sit">
+        <div class="sp-title">Show / Hide</div>
+        <label><input type="checkbox" checked onchange="toggleDataset('ch-sit',0,this.checked)"> Shots</label>
+        <label><input type="checkbox" checked onchange="toggleDataset('ch-sit',1,this.checked)"> Goals</label>
+      </div>
+      <canvas id="ch-sit" height="200"></canvas>
     </div>
     <div class="cc">
-      <div class="cc-title">Body Part Breakdown</div>
-      <div class="cc-sub">Shots and xG by foot / head</div>
-      <div class="cc"><canvas id="ch-bp" height="200"></canvas></div>
+      <div class="cc-head">
+        <div><div class="cc-title">By Body Part</div><div class="cc-sub">Shots, xG and goals by foot / head</div></div>
+        <button class="gear-btn" onclick="toggleSettings('sp-bp')">⚙</button>
+      </div>
+      <div class="settings-panel" id="sp-bp">
+        <div class="sp-title">Show / Hide</div>
+        <label><input type="checkbox" checked onchange="toggleDataset('ch-bp',0,this.checked)"> Shots</label>
+        <label><input type="checkbox" checked onchange="toggleDataset('ch-bp',1,this.checked)"> xG</label>
+        <label><input type="checkbox" checked onchange="toggleDataset('ch-bp',2,this.checked)"> Goals</label>
+      </div>
+      <canvas id="ch-bp" height="200"></canvas>
     </div>
   </div>
   <div class="cg cg-2">
     <div class="cc">
-      <div class="cc-title">Goals & xG by Match Minute</div>
-      <div class="cc-sub">When in the match does Man Utd create and convert? Late surge visible in 76–90′</div>
-      <div class="cc"><canvas id="ch-time" height="200"></canvas></div>
+      <div class="cc-head">
+        <div><div class="cc-title">Goals & xG by Match Minute</div><div class="cc-sub">When in matches does Man Utd create and score? All PL seasons</div></div>
+        <button class="gear-btn" onclick="toggleSettings('sp-time')">⚙</button>
+      </div>
+      <div class="settings-panel" id="sp-time">
+        <div class="sp-title">Show / Hide</div>
+        <label><input type="checkbox" checked onchange="toggleDataset('ch-time',0,this.checked)"> xG</label>
+        <label><input type="checkbox" checked onchange="toggleDataset('ch-time',1,this.checked)"> Goals</label>
+      </div>
+      <canvas id="ch-time" height="200"></canvas>
     </div>
     <div class="cc">
-      <div class="cc-title">xG Model Calibration</div>
-      <div class="cc-sub">Mean predicted xG vs observed conversion rate — dots near the diagonal = well-calibrated</div>
-      <div class="cc"><canvas id="ch-calib" height="200"></canvas></div>
+      <div class="cc-head">
+        <div><div class="cc-title">xG Model Calibration</div><div class="cc-sub">Predicted xG vs observed conversion rate — dots near diagonal = well-calibrated</div></div>
+      </div>
+      <canvas id="ch-calib" height="200"></canvas>
     </div>
   </div>
 </div>
 
-<div class="footer-row">Data: OpenPlay v0.1.0 · xG values provider-specific, never merged · Exposure estimated from shot timeline · Missing xG kept null</div>
+<div class="footer">Data: OpenPlay v0.1.0 · xG values provider-specific, never merged or averaged · Exposure estimated from shot timeline · Missing xG kept null</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script>
-// ═══════════════════════════════════════════════════
+// ════════════════════════════════════════════════
 // DATA
-// ═══════════════════════════════════════════════════
-const SEASON_DATA = [
-  {comp:'premier_league',season:'2017/18',mgr:'José Mourinho',split:false,shots:514,xG:56.027,goals:69,matches:38},
-  {comp:'premier_league',season:'2018/19',mgr:'Mourinho / Solskjær',split:true,shots:529,xG:61.99,goals:68,matches:38},
-  {comp:'premier_league',season:'2019/20',mgr:'Ole Gunnar Solskjær',split:false,shots:545,xG:59.16,goals:66,matches:38},
-  {comp:'premier_league',season:'2020/21',mgr:'Ole Gunnar Solskjær',split:false,shots:528,xG:54.55,goals:72,matches:38},
-  {comp:'premier_league',season:'2021/22',mgr:'Solskjær / Rangnick',split:true,shots:511,xG:51.11,goals:59,matches:38},
-  {comp:'premier_league',season:'2022/23',mgr:'Erik ten Hag',split:false,shots:594,xG:56.93,goals:57,matches:38},
-  {comp:'premier_league',season:'2023/24',mgr:'Erik ten Hag',split:false,shots:551,xG:58.30,goals:58,matches:38},
-  {comp:'premier_league',season:'2024/25',mgr:'ten Hag / Amorim',split:true,shots:530,xG:53.56,goals:44,matches:38},
-  {comp:'premier_league',season:'2025/26',mgr:'Rúben Amorim',split:false,shots:598,xG:66.67,goals:68,matches:38},
-  {comp:'ucl',season:'2017/18',mgr:'José Mourinho',split:false,shots:112,xG:14.29,goals:12,matches:null},
-  {comp:'ucl',season:'2018/19',mgr:'Mourinho / Solskjær',split:true,shots:118,xG:10.03,goals:11,matches:null},
-  {comp:'ucl',season:'2020/21',mgr:'Ole Gunnar Solskjær',split:false,shots:87,xG:10.19,goals:15,matches:null},
-  {comp:'ucl',season:'2021/22',mgr:'Solskjær / Rangnick',split:true,shots:87,xG:7.06,goals:12,matches:null},
-  {comp:'ucl',season:'2023/24',mgr:'Erik ten Hag',split:false,shots:71,xG:10.72,goals:12,matches:null},
-  {comp:'uel',season:'2019/20',mgr:'Ole Gunnar Solskjær',split:false,shots:200,xG:20.81,goals:26,matches:null},
-  {comp:'uel',season:'2020/21',mgr:'Ole Gunnar Solskjær',split:false,shots:125,xG:20.44,goals:29,matches:null},
-  {comp:'uel',season:'2022/23',mgr:'Erik ten Hag',split:false,shots:215,xG:23.94,goals:22,matches:null},
-  {comp:'uel',season:'2024/25',mgr:'ten Hag / Amorim',split:true,shots:263,xG:30.42,goals:34,matches:null},
-];
+// ════════════════════════════════════════════════
+const SEASON_DATA=[{comp:'premier_league',season:'2017/18',mgr:'José Mourinho',split:false,shots:514,xG:56.027,goals:69,matches:38},{comp:'premier_league',season:'2018/19',mgr:'Mourinho / Solskjær',split:true,shots:529,xG:61.99,goals:68,matches:38},{comp:'premier_league',season:'2019/20',mgr:'Ole Gunnar Solskjær',split:false,shots:545,xG:59.16,goals:66,matches:38},{comp:'premier_league',season:'2020/21',mgr:'Ole Gunnar Solskjær',split:false,shots:528,xG:54.55,goals:72,matches:38},{comp:'premier_league',season:'2021/22',mgr:'Solskjær / Rangnick',split:true,shots:511,xG:51.11,goals:59,matches:38},{comp:'premier_league',season:'2022/23',mgr:'Erik ten Hag',split:false,shots:594,xG:56.93,goals:57,matches:38},{comp:'premier_league',season:'2023/24',mgr:'Erik ten Hag',split:false,shots:551,xG:58.30,goals:58,matches:38},{comp:'premier_league',season:'2024/25',mgr:'ten Hag / Amorim',split:true,shots:530,xG:53.56,goals:44,matches:38},{comp:'premier_league',season:'2025/26',mgr:'Rúben Amorim',split:false,shots:598,xG:66.67,goals:68,matches:38},{comp:'ucl',season:'2017/18',mgr:'José Mourinho',split:false,shots:112,xG:14.29,goals:12,matches:null},{comp:'ucl',season:'2018/19',mgr:'Mourinho / Solskjær',split:true,shots:118,xG:10.03,goals:11,matches:null},{comp:'ucl',season:'2020/21',mgr:'Ole Gunnar Solskjær',split:false,shots:87,xG:10.19,goals:15,matches:null},{comp:'ucl',season:'2021/22',mgr:'Solskjær / Rangnick',split:true,shots:87,xG:7.06,goals:12,matches:null},{comp:'ucl',season:'2023/24',mgr:'Erik ten Hag',split:false,shots:71,xG:10.72,goals:12,matches:null},{comp:'uel',season:'2019/20',mgr:'Ole Gunnar Solskjær',split:false,shots:200,xG:20.81,goals:26,matches:null},{comp:'uel',season:'2020/21',mgr:'Ole Gunnar Solskjær',split:false,shots:125,xG:20.44,goals:29,matches:null},{comp:'uel',season:'2022/23',mgr:'Erik ten Hag',split:false,shots:215,xG:23.94,goals:22,matches:null},{comp:'uel',season:'2024/25',mgr:'ten Hag / Amorim',split:true,shots:263,xG:30.42,goals:34,matches:null}];
+const GS_BY_SEASON={'2017/18':[{state:'leading',shots:173,xG:22.557,goals:28,exp_min:1155.2,xg90:1.7573},{state:'drawing',shots:244,xG:23.134,goals:27,exp_min:1823.0,xg90:1.1421},{state:'trailing',shots:95,xG:10.337,goals:12,exp_min:631.7,xg90:1.4727}],'2018/19':[{state:'leading',shots:187,xG:22.366,goals:23,exp_min:1137.7,xg90:1.7694},{state:'drawing',shots:210,xG:24.515,goals:27,exp_min:1705.0,xg90:1.2941},{state:'trailing',shots:129,xG:15.106,goals:15,exp_min:769.5,xg90:1.7668}],'2019/20':[{state:'leading',shots:199,xG:22.23,goals:29,exp_min:1219.6,xg90:1.6405},{state:'drawing',shots:217,xG:24.823,goals:26,exp_min:1714.7,xg90:1.3029},{state:'trailing',shots:128,xG:12.107,goals:10,exp_min:682.3,xg90:1.5969}],'2020/21':[{state:'leading',shots:157,xG:18.489,goals:24,exp_min:824.2,xg90:2.0189},{state:'drawing',shots:274,xG:26.351,goals:30,exp_min:2147.2,xg90:1.1045},{state:'trailing',shots:95,xG:9.707,goals:16,exp_min:645.1,xg90:1.3541}],'2021/22':[{state:'leading',shots:124,xG:12.004,goals:18,exp_min:764.0,xg90:1.4142},{state:'drawing',shots:282,xG:28.19,goals:29,exp_min:2005.3,xg90:1.2652},{state:'trailing',shots:102,xG:10.918,goals:9,exp_min:844.9,xg90:1.1631}],'2022/23':[{state:'leading',shots:246,xG:25.725,goals:18,exp_min:1284.4,xg90:1.8026},{state:'drawing',shots:248,xG:22.951,goals:29,exp_min:1695.0,xg90:1.2186},{state:'trailing',shots:99,xG:8.251,goals:9,exp_min:632.5,xg90:1.174}],'2023/24':[{state:'leading',shots:122,xG:16.315,goals:11,exp_min:770.7,xg90:1.9051},{state:'drawing',shots:269,xG:27.714,goals:31,exp_min:1923.8,xg90:1.2965},{state:'trailing',shots:159,xG:14.268,goals:15,exp_min:944.6,xg90:1.3595}],'2024/25':[{state:'leading',shots:61,xG:6.933,goals:11,exp_min:345.4,xg90:1.8065},{state:'drawing',shots:265,xG:24.147,goals:15,exp_min:2110.0,xg90:1.0299},{state:'trailing',shots:202,xG:22.485,goals:16,exp_min:1176.3,xg90:1.7203}],'2025/26':[{state:'leading',shots:193,xG:21.762,goals:19,exp_min:1126.8,xg90:1.7381},{state:'drawing',shots:260,xG:29.194,goals:34,exp_min:1876.2,xg90:1.4004},{state:'trailing',shots:143,xG:15.711,goals:13,exp_min:615.9,xg90:2.2959}]};
+const GS_XG90_BY_COMP={premier_league:{leading:1.756,drawing:1.223,trailing:1.541},ucl:{leading:2.047,drawing:1.086,trailing:1.265},uel:{leading:1.798,drawing:1.604,trailing:1.998}};
+const HOME_AWAY_DATA=[{"season":"2017/18","home_away":"away","shots":238,"xG":23.14,"goals":30},{"season":"2017/18","home_away":"home","shots":274,"xG":32.887,"goals":37},{"season":"2018/19","home_away":"away","shots":242,"xG":28.634,"goals":32},{"season":"2018/19","home_away":"home","shots":284,"xG":33.354,"goals":33},{"season":"2019/20","home_away":"away","shots":244,"xG":26.894,"goals":26},{"season":"2019/20","home_away":"home","shots":300,"xG":32.266,"goals":39},{"season":"2020/21","home_away":"away","shots":247,"xG":25.29,"goals":34},{"season":"2020/21","home_away":"home","shots":279,"xG":29.256,"goals":36},{"season":"2021/22","home_away":"away","shots":229,"xG":23.605,"goals":25},{"season":"2021/22","home_away":"home","shots":279,"xG":27.507,"goals":31},{"season":"2022/23","home_away":"away","shots":250,"xG":23.186,"goals":21},{"season":"2022/23","home_away":"home","shots":343,"xG":33.741,"goals":35},{"season":"2023/24","home_away":"away","shots":231,"xG":23.39,"goals":26},{"season":"2023/24","home_away":"home","shots":319,"xG":34.907,"goals":31},{"season":"2024/25","home_away":"away","shots":246,"xG":23.359,"goals":21},{"season":"2024/25","home_away":"home","shots":282,"xG":30.205,"goals":21},{"season":"2025/26","home_away":"away","shots":256,"xG":28.804,"goals":28},{"season":"2025/26","home_away":"home","shots":340,"xG":37.863,"goals":38}];
+const SITUATION_DATA=[{"season":"2017/18","situation":"Direct Freekick","shots":21,"xG":0.656,"goals":2},{"season":"2017/18","situation":"Fast Break","shots":9,"xG":2.414,"goals":4},{"season":"2017/18","situation":"From Corner","shots":64,"xG":8.808,"goals":6},{"season":"2017/18","situation":"Penalty","shots":3,"xG":2.22,"goals":1},{"season":"2017/18","situation":"Regular Play","shots":395,"xG":39.226,"goals":48},{"season":"2017/18","situation":"Set Piece","shots":20,"xG":2.702,"goals":6},{"season":"2018/19","situation":"Direct Freekick","shots":27,"xG":0.62,"goals":2},{"season":"2018/19","situation":"Fast Break","shots":17,"xG":3.261,"goals":4},{"season":"2018/19","situation":"From Corner","shots":80,"xG":10.869,"goals":7},{"season":"2018/19","situation":"Penalty","shots":12,"xG":8.881,"goals":9},{"season":"2018/19","situation":"Regular Play","shots":361,"xG":34.627,"goals":40},{"season":"2018/19","situation":"Set Piece","shots":27,"xG":3.637,"goals":3},{"season":"2019/20","situation":"Direct Freekick","shots":33,"xG":0.959,"goals":1},{"season":"2019/20","situation":"Fast Break","shots":26,"xG":5.952,"goals":6},{"season":"2019/20","situation":"From Corner","shots":64,"xG":6.232,"goals":5},{"season":"2019/20","situation":"Penalty","shots":14,"xG":10.361,"goals":10},{"season":"2019/20","situation":"Regular Play","shots":390,"xG":33.921,"goals":41},{"season":"2019/20","situation":"Set Piece","shots":16,"xG":1.695,"goals":2},{"season":"2020/21","situation":"Direct Freekick","shots":21,"xG":0.596,"goals":0},{"season":"2020/21","situation":"Fast Break","shots":13,"xG":3.38,"goals":6},{"season":"2020/21","situation":"From Corner","shots":84,"xG":7.362,"goals":5},{"season":"2020/21","situation":"Penalty","shots":11,"xG":8.137,"goals":10},{"season":"2020/21","situation":"Regular Play","shots":379,"xG":33.55,"goals":47},{"season":"2020/21","situation":"Set Piece","shots":17,"xG":1.415,"goals":2},{"season":"2021/22","situation":"Direct Freekick","shots":19,"xG":0.507,"goals":1},{"season":"2021/22","situation":"Fast Break","shots":21,"xG":4.245,"goals":4},{"season":"2021/22","situation":"From Corner","shots":74,"xG":5.98,"goals":4},{"season":"2021/22","situation":"Penalty","shots":5,"xG":3.7,"goals":3},{"season":"2021/22","situation":"Regular Play","shots":362,"xG":33.578,"goals":42},{"season":"2021/22","situation":"Set Piece","shots":27,"xG":3.102,"goals":2},{"season":"2022/23","situation":"Direct Freekick","shots":20,"xG":0.502,"goals":0},{"season":"2022/23","situation":"Fast Break","shots":28,"xG":5.302,"goals":9},{"season":"2022/23","situation":"From Corner","shots":79,"xG":7.719,"goals":3},{"season":"2022/23","situation":"Penalty","shots":3,"xG":2.22,"goals":3},{"season":"2022/23","situation":"Regular Play","shots":449,"xG":40.036,"goals":39},{"season":"2022/23","situation":"Set Piece","shots":14,"xG":1.148,"goals":2},{"season":"2023/24","situation":"Direct Freekick","shots":15,"xG":0.371,"goals":0},{"season":"2023/24","situation":"Fast Break","shots":31,"xG":5.76,"goals":3},{"season":"2023/24","situation":"From Corner","shots":98,"xG":9.909,"goals":6},{"season":"2023/24","situation":"Penalty","shots":7,"xG":5.18,"goals":6},{"season":"2023/24","situation":"Regular Play","shots":372,"xG":34.741,"goals":39},{"season":"2023/24","situation":"Set Piece","shots":26,"xG":2.296,"goals":3},{"season":"2024/25","situation":"Direct Freekick","shots":15,"xG":0.442,"goals":2},{"season":"2024/25","situation":"Fast Break","shots":33,"xG":5.491,"goals":4},{"season":"2024/25","situation":"From Corner","shots":95,"xG":9.443,"goals":6},{"season":"2024/25","situation":"Penalty","shots":4,"xG":2.96,"goals":4},{"season":"2024/25","situation":"Regular Play","shots":340,"xG":31.669,"goals":24},{"season":"2024/25","situation":"Set Piece","shots":36,"xG":3.246,"goals":1},{"season":"2025/26","situation":"Direct Freekick","shots":6,"xG":0.237,"goals":1},{"season":"2025/26","situation":"Fast Break","shots":41,"xG":8.251,"goals":5},{"season":"2025/26","situation":"From Corner","shots":101,"xG":10.871,"goals":12},{"season":"2025/26","situation":"Penalty","shots":6,"xG":4.44,"goals":4},{"season":"2025/26","situation":"Regular Play","shots":398,"xG":37.696,"goals":38},{"season":"2025/26","situation":"Set Piece","shots":31,"xG":2.372,"goals":4},{"season":"2025/26","situation":"Throwin Set Piece","shots":13,"xG":2.799,"goals":2}];
+const BODY_PART_DATA=[{"season":"2017/18","body_part":"Head","shots":67,"xG":8.626,"goals":12},{"season":"2017/18","body_part":"Left Foot","shots":173,"xG":19.885,"goals":19},{"season":"2017/18","body_part":"Right Foot","shots":270,"xG":26.879,"goals":36},{"season":"2018/19","body_part":"Head","shots":73,"xG":8.174,"goals":4},{"season":"2018/19","body_part":"Left Foot","shots":136,"xG":15.901,"goals":14},{"season":"2018/19","body_part":"Right Foot","shots":315,"xG":37.371,"goals":46},{"season":"2019/20","body_part":"Head","shots":59,"xG":6.126,"goals":5},{"season":"2019/20","body_part":"Left Foot","shots":152,"xG":16.163,"goals":17},{"season":"2019/20","body_part":"Right Foot","shots":333,"xG":36.871,"goals":43},{"season":"2020/21","body_part":"Head","shots":93,"xG":8.215,"goals":13},{"season":"2020/21","body_part":"Left Foot","shots":127,"xG":12.727,"goals":15},{"season":"2020/21","body_part":"Right Foot","shots":305,"xG":33.495,"goals":42},{"season":"2021/22","body_part":"Head","shots":79,"xG":7.713,"goals":6},{"season":"2021/22","body_part":"Left Foot","shots":146,"xG":13.816,"goals":10},{"season":"2021/22","body_part":"Right Foot","shots":281,"xG":29.366,"goals":40},{"season":"2022/23","body_part":"Head","shots":78,"xG":7.892,"goals":7},{"season":"2022/23","body_part":"Left Foot","shots":206,"xG":19.079,"goals":13},{"season":"2022/23","body_part":"Right Foot","shots":307,"xG":29.573,"goals":36},{"season":"2023/24","body_part":"Head","shots":70,"xG":7.193,"goals":8},{"season":"2023/24","body_part":"Left Foot","shots":166,"xG":17.815,"goals":15},{"season":"2023/24","body_part":"Right Foot","shots":313,"xG":33.109,"goals":33},{"season":"2024/25","body_part":"Head","shots":73,"xG":7.463,"goals":4},{"season":"2024/25","body_part":"Left Foot","shots":144,"xG":16.082,"goals":15},{"season":"2024/25","body_part":"Right Foot","shots":310,"xG":29.778,"goals":23},{"season":"2025/26","body_part":"Head","shots":108,"xG":12.553,"goals":14},{"season":"2025/26","body_part":"Left Foot","shots":188,"xG":21.747,"goals":16},{"season":"2025/26","body_part":"Right Foot","shots":298,"xG":31.809,"goals":35}];
+const TIME_BINS=[{"bin":"0-15′","shots":683,"xG":68.948,"goals":59},{"bin":"16-30′","shots":734,"xG":77.486,"goals":79},{"bin":"31-45′","shots":776,"xG":76.787,"goals":85},{"bin":"46-60′","shots":875,"xG":93.518,"goals":96},{"bin":"61-75′","shots":815,"xG":89.289,"goals":95},{"bin":"76-90′","shots":736,"xG":76.708,"goals":96},{"bin":"90+′","shots":264,"xG":35.552,"goals":34}];
+const CALIBRATION=[{mean_xG:0.049,obs:0.050,n:3249},{mean_xG:0.131,obs:0.157,n:1035},{mean_xG:0.233,obs:0.263,n:304},{mean_xG:0.333,obs:0.293,n:92},{mean_xG:0.422,obs:0.422,n:45},{mean_xG:0.525,obs:0.417,n:36},{mean_xG:0.625,obs:0.389,n:18},{mean_xG:0.733,obs:0.707,n:82},{mean_xG:0.796,obs:0.923,n:13},{mean_xG:0.924,obs:0.333,n:3}];
+const MANAGERS=[{name:'José Mourinho',seasons:1,matches:38,shots:512,xG:56.0,goals:67,delta:11.0,xg90_L:1.757,xg90_D:1.142,xg90_T:1.473},{name:'Ole Gunnar Solskjær',seasons:2,matches:76,shots:1070,xG:113.7,goals:135,delta:21.3,xg90_L:1.793,xg90_D:1.193,xg90_T:1.479},{name:'Erik ten Hag',seasons:2,matches:76,shots:1143,xG:115.2,goals:113,delta:-2.2,xg90_L:1.841,xg90_D:1.260,xg90_T:1.285},{name:'Rúben Amorim',seasons:1,matches:38,shots:596,xG:66.7,goals:66,delta:-0.7,xg90_L:1.738,xg90_D:1.400,xg90_T:2.296}];
+const PLAYERS=[{"name":"Bruno Fernandes","shots":622,"xG":63.49,"goals":71,"delta":7.51,"conv_pct":11.4,"xGps":0.1021},{"name":"Marcus Rashford","shots":527,"xG":60.11,"goals":77,"delta":16.89,"conv_pct":14.6,"xGps":0.1141},{"name":"Paul Pogba","shots":266,"xG":29.56,"goals":24,"delta":-5.56,"conv_pct":9.0,"xGps":0.1111},{"name":"Anthony Martial","shots":249,"xG":34.25,"goals":48,"delta":13.75,"conv_pct":19.3,"xGps":0.1375},{"name":"Alejandro Garnacho","shots":208,"xG":19.05,"goals":16,"delta":-3.05,"conv_pct":7.7,"xGps":0.0916},{"name":"Mason Greenwood","shots":161,"xG":14.48,"goals":22,"delta":7.52,"conv_pct":13.7,"xGps":0.0899},{"name":"Casemiro","shots":157,"xG":13.94,"goals":15,"delta":1.06,"conv_pct":9.6,"xGps":0.0888},{"name":"Scott McTominay","shots":156,"xG":14.71,"goals":19,"delta":4.29,"conv_pct":12.2,"xGps":0.0943},{"name":"Harry Maguire","shots":142,"xG":14.68,"goals":8,"delta":-6.68,"conv_pct":5.6,"xGps":0.1034},{"name":"Romelu Lukaku","shots":141,"xG":23.57,"goals":28,"delta":4.43,"conv_pct":19.9,"xGps":0.1672},{"name":"Cristiano Ronaldo","shots":135,"xG":16.36,"goals":19,"delta":2.64,"conv_pct":14.1,"xGps":0.1212},{"name":"Diogo Dalot","shots":130,"xG":8.80,"goals":4,"delta":-4.80,"conv_pct":3.1,"xGps":0.0677},{"name":"Fred","shots":123,"xG":7.66,"goals":8,"delta":0.34,"conv_pct":6.5,"xGps":0.0622},{"name":"Antony","shots":121,"xG":9.83,"goals":5,"delta":-4.83,"conv_pct":4.1,"xGps":0.0813},{"name":"Jesse Lingard","shots":118,"xG":13.76,"goals":15,"delta":1.24,"conv_pct":12.7,"xGps":0.1166},{"name":"Amad Diallo","shots":111,"xG":9.89,"goals":11,"delta":1.11,"conv_pct":9.9,"xGps":0.0891},{"name":"Matheus Cunha","shots":90,"xG":7.60,"goals":10,"delta":2.40,"conv_pct":11.1,"xGps":0.0844},{"name":"Luke Shaw","shots":88,"xG":5.47,"goals":4,"delta":-1.47,"conv_pct":4.5,"xGps":0.0622},{"name":"Bryan Mbeumo","shots":73,"xG":10.72,"goals":11,"delta":0.28,"conv_pct":15.1,"xGps":0.1469},{"name":"Rasmus Højlund","shots":70,"xG":12.54,"goals":14,"delta":1.46,"conv_pct":20.0,"xGps":0.1791},{"name":"Juan Mata","shots":67,"xG":7.38,"goals":7,"delta":-0.38,"conv_pct":10.4,"xGps":0.1102},{"name":"Christian Eriksen","shots":67,"xG":6.83,"goals":3,"delta":-3.83,"conv_pct":4.5,"xGps":0.1020},{"name":"Daniel James","shots":63,"xG":6.01,"goals":6,"delta":-0.01,"conv_pct":9.5,"xGps":0.0954},{"name":"Benjamin Sesko","shots":61,"xG":9.79,"goals":11,"delta":1.21,"conv_pct":18.0,"xGps":0.1605},{"name":"Joshua Zirkzee","shots":53,"xG":7.99,"goals":5,"delta":-2.99,"conv_pct":9.4,"xGps":0.1508},{"name":"Edinson Cavani","shots":52,"xG":9.64,"goals":12,"delta":2.36,"conv_pct":23.1,"xGps":0.1854},{"name":"Jadon Sancho","shots":47,"xG":6.98,"goals":9,"delta":2.02,"conv_pct":19.1,"xGps":0.1484},{"name":"Mason Mount","shots":44,"xG":4.74,"goals":5,"delta":0.26,"conv_pct":11.4,"xGps":0.1077},{"name":"Kobbie Mainoo","shots":39,"xG":2.40,"goals":4,"delta":1.60,"conv_pct":10.3,"xGps":0.0615},{"name":"Patrick Dorgu","shots":36,"xG":3.23,"goals":4,"delta":0.77,"conv_pct":11.1,"xGps":0.0897},{"name":"Alexis Sánchez","shots":36,"xG":3.99,"goals":3,"delta":-0.99,"conv_pct":8.3,"xGps":0.1109},{"name":"Ashley Young","shots":33,"xG":1.52,"goals":4,"delta":2.48,"conv_pct":12.1,"xGps":0.0460},{"name":"Anthony Elanga","shots":33,"xG":3.08,"goals":3,"delta":-0.08,"conv_pct":9.1,"xGps":0.0934},{"name":"Lisandro Martínez","shots":32,"xG":2.15,"goals":3,"delta":0.85,"conv_pct":9.4,"xGps":0.0671},{"name":"Aaron Wan-Bissaka","shots":32,"xG":3.19,"goals":2,"delta":-1.19,"conv_pct":6.3,"xGps":0.0998},{"name":"Manuel Ugarte","shots":32,"xG":2.28,"goals":1,"delta":-1.28,"conv_pct":3.1,"xGps":0.0712},{"name":"Victor Lindelöf","shots":31,"xG":3.99,"goals":4,"delta":0.01,"conv_pct":12.9,"xGps":0.1288},{"name":"Matthijs de Ligt","shots":29,"xG":4.16,"goals":3,"delta":-1.16,"conv_pct":10.3,"xGps":0.1435},{"name":"Raphaël Varane","shots":25,"xG":3.03,"goals":2,"delta":-1.03,"conv_pct":8.0,"xGps":0.1214},{"name":"Chris Smalling","shots":24,"xG":3.62,"goals":5,"delta":1.38,"conv_pct":20.8,"xGps":0.1510},{"name":"Nemanja Matić","shots":49,"xG":3.60,"goals":2,"delta":-1.60,"conv_pct":4.1,"xGps":0.0734},{"name":"Andreas Pereira","shots":45,"xG":2.85,"goals":2,"delta":-0.85,"conv_pct":4.4,"xGps":0.0633}];
+const PL_SEASONS=['2017/18','2018/19','2019/20','2020/21','2021/22','2022/23','2023/24','2024/25','2025/26'];
 
-const GS_BY_SEASON = {
-  '2017/18':[{state:'leading',shots:173,xG:22.557,goals:28,exp_min:1155.2,xg90:1.7573},{state:'drawing',shots:244,xG:23.134,goals:27,exp_min:1823.0,xg90:1.1421},{state:'trailing',shots:95,xG:10.337,goals:12,exp_min:631.7,xg90:1.4727}],
-  '2018/19':[{state:'leading',shots:187,xG:22.366,goals:23,exp_min:1137.7,xg90:1.7694},{state:'drawing',shots:210,xG:24.515,goals:27,exp_min:1705.0,xg90:1.2941},{state:'trailing',shots:129,xG:15.106,goals:15,exp_min:769.5,xg90:1.7668}],
-  '2019/20':[{state:'leading',shots:199,xG:22.23,goals:29,exp_min:1219.6,xg90:1.6405},{state:'drawing',shots:217,xG:24.823,goals:26,exp_min:1714.7,xg90:1.3029},{state:'trailing',shots:128,xG:12.107,goals:10,exp_min:682.3,xg90:1.5969}],
-  '2020/21':[{state:'leading',shots:157,xG:18.489,goals:24,exp_min:824.2,xg90:2.0189},{state:'drawing',shots:274,xG:26.351,goals:30,exp_min:2147.2,xg90:1.1045},{state:'trailing',shots:95,xG:9.707,goals:16,exp_min:645.1,xg90:1.3541}],
-  '2021/22':[{state:'leading',shots:124,xG:12.004,goals:18,exp_min:764.0,xg90:1.4142},{state:'drawing',shots:282,xG:28.19,goals:29,exp_min:2005.3,xg90:1.2652},{state:'trailing',shots:102,xG:10.918,goals:9,exp_min:844.9,xg90:1.1631}],
-  '2022/23':[{state:'leading',shots:246,xG:25.725,goals:18,exp_min:1284.4,xg90:1.8026},{state:'drawing',shots:248,xG:22.951,goals:29,exp_min:1695.0,xg90:1.2186},{state:'trailing',shots:99,xG:8.251,goals:9,exp_min:632.5,xg90:1.1740}],
-  '2023/24':[{state:'leading',shots:122,xG:16.315,goals:11,exp_min:770.7,xg90:1.9051},{state:'drawing',shots:269,xG:27.714,goals:31,exp_min:1923.8,xg90:1.2965},{state:'trailing',shots:159,xG:14.268,goals:15,exp_min:944.6,xg90:1.3595}],
-  '2024/25':[{state:'leading',shots:61,xG:6.933,goals:11,exp_min:345.4,xg90:1.8065},{state:'drawing',shots:265,xG:24.147,goals:15,exp_min:2110.0,xg90:1.0299},{state:'trailing',shots:202,xG:22.485,goals:16,exp_min:1176.3,xg90:1.7203}],
-  '2025/26':[{state:'leading',shots:193,xG:21.762,goals:19,exp_min:1126.8,xg90:1.7381},{state:'drawing',shots:260,xG:29.194,goals:34,exp_min:1876.2,xg90:1.4004},{state:'trailing',shots:143,xG:15.711,goals:13,exp_min:615.9,xg90:2.2959}],
-};
+// ════════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════════
+let cComp='premier_league', cSeason='all';
+const charts={};
+let sortStates={};
 
-const GS_XG90_BY_COMP = {
-  premier_league:{leading:1.756,drawing:1.223,trailing:1.541},
-  ucl:{leading:2.047,drawing:1.086,trailing:1.265},
-  uel:{leading:1.798,drawing:1.604,trailing:1.998},
-};
-
-const HOME_AWAY_DATA = [{"season":"2017/18","home_away":"away","shots":238,"xG":23.14,"goals":30},{"season":"2017/18","home_away":"home","shots":274,"xG":32.887,"goals":37},{"season":"2018/19","home_away":"away","shots":242,"xG":28.634,"goals":32},{"season":"2018/19","home_away":"home","shots":284,"xG":33.354,"goals":33},{"season":"2019/20","home_away":"away","shots":244,"xG":26.894,"goals":26},{"season":"2019/20","home_away":"home","shots":300,"xG":32.266,"goals":39},{"season":"2020/21","home_away":"away","shots":247,"xG":25.29,"goals":34},{"season":"2020/21","home_away":"home","shots":279,"xG":29.256,"goals":36},{"season":"2021/22","home_away":"away","shots":229,"xG":23.605,"goals":25},{"season":"2021/22","home_away":"home","shots":279,"xG":27.507,"goals":31},{"season":"2022/23","home_away":"away","shots":250,"xG":23.186,"goals":21},{"season":"2022/23","home_away":"home","shots":343,"xG":33.741,"goals":35},{"season":"2023/24","home_away":"away","shots":231,"xG":23.39,"goals":26},{"season":"2023/24","home_away":"home","shots":319,"xG":34.907,"goals":31},{"season":"2024/25","home_away":"away","shots":246,"xG":23.359,"goals":21},{"season":"2024/25","home_away":"home","shots":282,"xG":30.205,"goals":21},{"season":"2025/26","home_away":"away","shots":256,"xG":28.804,"goals":28},{"season":"2025/26","home_away":"home","shots":340,"xG":37.863,"goals":38}];
-
-const SITUATION_DATA = [{"season":"2017/18","situation":"Direct Freekick","shots":21,"xG":0.656,"goals":2},{"season":"2017/18","situation":"Fast Break","shots":9,"xG":2.414,"goals":4},{"season":"2017/18","situation":"From Corner","shots":64,"xG":8.808,"goals":6},{"season":"2017/18","situation":"Penalty","shots":3,"xG":2.22,"goals":1},{"season":"2017/18","situation":"Regular Play","shots":395,"xG":39.226,"goals":48},{"season":"2017/18","situation":"Set Piece","shots":20,"xG":2.702,"goals":6},{"season":"2018/19","situation":"Direct Freekick","shots":27,"xG":0.62,"goals":2},{"season":"2018/19","situation":"Fast Break","shots":17,"xG":3.261,"goals":4},{"season":"2018/19","situation":"From Corner","shots":80,"xG":10.869,"goals":7},{"season":"2018/19","situation":"Penalty","shots":12,"xG":8.881,"goals":9},{"season":"2018/19","situation":"Regular Play","shots":361,"xG":34.627,"goals":40},{"season":"2018/19","situation":"Set Piece","shots":27,"xG":3.637,"goals":3},{"season":"2018/19","situation":"Throwin Set Piece","shots":2,"xG":0.094,"goals":0},{"season":"2019/20","situation":"Direct Freekick","shots":33,"xG":0.959,"goals":1},{"season":"2019/20","situation":"Fast Break","shots":26,"xG":5.952,"goals":6},{"season":"2019/20","situation":"From Corner","shots":64,"xG":6.232,"goals":5},{"season":"2019/20","situation":"Penalty","shots":14,"xG":10.361,"goals":10},{"season":"2019/20","situation":"Regular Play","shots":390,"xG":33.921,"goals":41},{"season":"2019/20","situation":"Set Piece","shots":16,"xG":1.695,"goals":2},{"season":"2019/20","situation":"Throwin Set Piece","shots":1,"xG":0.04,"goals":0},{"season":"2020/21","situation":"Direct Freekick","shots":21,"xG":0.596,"goals":0},{"season":"2020/21","situation":"Fast Break","shots":13,"xG":3.38,"goals":6},{"season":"2020/21","situation":"From Corner","shots":84,"xG":7.362,"goals":5},{"season":"2020/21","situation":"Penalty","shots":11,"xG":8.137,"goals":10},{"season":"2020/21","situation":"Regular Play","shots":379,"xG":33.55,"goals":47},{"season":"2020/21","situation":"Set Piece","shots":17,"xG":1.415,"goals":2},{"season":"2020/21","situation":"Throwin Set Piece","shots":1,"xG":0.105,"goals":0},{"season":"2021/22","situation":"Direct Freekick","shots":19,"xG":0.507,"goals":1},{"season":"2021/22","situation":"Fast Break","shots":21,"xG":4.245,"goals":4},{"season":"2021/22","situation":"From Corner","shots":74,"xG":5.98,"goals":4},{"season":"2021/22","situation":"Penalty","shots":5,"xG":3.7,"goals":3},{"season":"2021/22","situation":"Regular Play","shots":362,"xG":33.578,"goals":42},{"season":"2021/22","situation":"Set Piece","shots":27,"xG":3.102,"goals":2},{"season":"2022/23","situation":"Direct Freekick","shots":20,"xG":0.502,"goals":0},{"season":"2022/23","situation":"Fast Break","shots":28,"xG":5.302,"goals":9},{"season":"2022/23","situation":"From Corner","shots":79,"xG":7.719,"goals":3},{"season":"2022/23","situation":"Penalty","shots":3,"xG":2.22,"goals":3},{"season":"2022/23","situation":"Regular Play","shots":449,"xG":40.036,"goals":39},{"season":"2022/23","situation":"Set Piece","shots":14,"xG":1.148,"goals":2},{"season":"2023/24","situation":"Direct Freekick","shots":15,"xG":0.371,"goals":0},{"season":"2023/24","situation":"Fast Break","shots":31,"xG":5.76,"goals":3},{"season":"2023/24","situation":"From Corner","shots":98,"xG":9.909,"goals":6},{"season":"2023/24","situation":"Penalty","shots":7,"xG":5.18,"goals":6},{"season":"2023/24","situation":"Regular Play","shots":372,"xG":34.741,"goals":39},{"season":"2023/24","situation":"Set Piece","shots":26,"xG":2.296,"goals":3},{"season":"2023/24","situation":"Throwin Set Piece","shots":1,"xG":0.039,"goals":0},{"season":"2024/25","situation":"Direct Freekick","shots":15,"xG":0.442,"goals":2},{"season":"2024/25","situation":"Fast Break","shots":33,"xG":5.491,"goals":4},{"season":"2024/25","situation":"From Corner","shots":95,"xG":9.443,"goals":6},{"season":"2024/25","situation":"Penalty","shots":4,"xG":2.96,"goals":4},{"season":"2024/25","situation":"Regular Play","shots":340,"xG":31.669,"goals":24},{"season":"2024/25","situation":"Set Piece","shots":36,"xG":3.246,"goals":1},{"season":"2024/25","situation":"Throwin Set Piece","shots":5,"xG":0.314,"goals":1},{"season":"2025/26","situation":"Direct Freekick","shots":6,"xG":0.237,"goals":1},{"season":"2025/26","situation":"Fast Break","shots":41,"xG":8.251,"goals":5},{"season":"2025/26","situation":"From Corner","shots":101,"xG":10.871,"goals":12},{"season":"2025/26","situation":"Penalty","shots":6,"xG":4.44,"goals":4},{"season":"2025/26","situation":"Regular Play","shots":398,"xG":37.696,"goals":38},{"season":"2025/26","situation":"Set Piece","shots":31,"xG":2.372,"goals":4},{"season":"2025/26","situation":"Throwin Set Piece","shots":13,"xG":2.799,"goals":2}];
-
-const BODY_PART_DATA = [{"season":"2017/18","body_part":"Head","shots":67,"xG":8.626,"goals":12},{"season":"2017/18","body_part":"Left Foot","shots":173,"xG":19.885,"goals":19},{"season":"2017/18","body_part":"Right Foot","shots":270,"xG":26.879,"goals":36},{"season":"2018/19","body_part":"Head","shots":73,"xG":8.174,"goals":4},{"season":"2018/19","body_part":"Left Foot","shots":136,"xG":15.901,"goals":14},{"season":"2018/19","body_part":"Right Foot","shots":315,"xG":37.371,"goals":46},{"season":"2019/20","body_part":"Head","shots":59,"xG":6.126,"goals":5},{"season":"2019/20","body_part":"Left Foot","shots":152,"xG":16.163,"goals":17},{"season":"2019/20","body_part":"Right Foot","shots":333,"xG":36.871,"goals":43},{"season":"2020/21","body_part":"Head","shots":93,"xG":8.215,"goals":13},{"season":"2020/21","body_part":"Left Foot","shots":127,"xG":12.727,"goals":15},{"season":"2020/21","body_part":"Right Foot","shots":305,"xG":33.495,"goals":42},{"season":"2021/22","body_part":"Head","shots":79,"xG":7.713,"goals":6},{"season":"2021/22","body_part":"Left Foot","shots":146,"xG":13.816,"goals":10},{"season":"2021/22","body_part":"Right Foot","shots":281,"xG":29.366,"goals":40},{"season":"2022/23","body_part":"Head","shots":78,"xG":7.892,"goals":7},{"season":"2022/23","body_part":"Left Foot","shots":206,"xG":19.079,"goals":13},{"season":"2022/23","body_part":"Right Foot","shots":307,"xG":29.573,"goals":36},{"season":"2023/24","body_part":"Head","shots":70,"xG":7.193,"goals":8},{"season":"2023/24","body_part":"Left Foot","shots":166,"xG":17.815,"goals":15},{"season":"2023/24","body_part":"Right Foot","shots":313,"xG":33.109,"goals":33},{"season":"2024/25","body_part":"Head","shots":73,"xG":7.463,"goals":4},{"season":"2024/25","body_part":"Left Foot","shots":144,"xG":16.082,"goals":15},{"season":"2024/25","body_part":"Right Foot","shots":310,"xG":29.778,"goals":23},{"season":"2025/26","body_part":"Head","shots":108,"xG":12.553,"goals":14},{"season":"2025/26","body_part":"Left Foot","shots":188,"xG":21.747,"goals":16},{"season":"2025/26","body_part":"Right Foot","shots":298,"xG":31.809,"goals":35}];
-
-const TIME_BINS = [{"bin":"0-15′","shots":683,"xG":68.948,"goals":59},{"bin":"16-30′","shots":734,"xG":77.486,"goals":79},{"bin":"31-45′","shots":776,"xG":76.787,"goals":85},{"bin":"46-60′","shots":875,"xG":93.518,"goals":96},{"bin":"61-75′","shots":815,"xG":89.289,"goals":95},{"bin":"76-90′","shots":736,"xG":76.708,"goals":96},{"bin":"90+′","shots":264,"xG":35.552,"goals":34}];
-
-const CALIBRATION = [{mean_xG:0.049,obs:0.050,n:3249},{mean_xG:0.131,obs:0.157,n:1035},{mean_xG:0.233,obs:0.263,n:304},{mean_xG:0.333,obs:0.293,n:92},{mean_xG:0.422,obs:0.422,n:45},{mean_xG:0.525,obs:0.417,n:36},{mean_xG:0.625,obs:0.389,n:18},{mean_xG:0.733,obs:0.707,n:82},{mean_xG:0.796,obs:0.923,n:13},{mean_xG:0.924,obs:0.333,n:3}];
-
-const MANAGERS = [
-  {name:'José Mourinho',seasons:1,matches:38,shots:512,xG:56.0,goals:67,delta:11.0,xg90_L:1.757,xg90_D:1.142,xg90_T:1.473},
-  {name:'Ole Gunnar Solskjær',seasons:2,matches:76,shots:1070,xG:113.7,goals:135,delta:21.3,xg90_L:1.793,xg90_D:1.193,xg90_T:1.479},
-  {name:'Erik ten Hag',seasons:2,matches:76,shots:1143,xG:115.2,goals:113,delta:-2.2,xg90_L:1.841,xg90_D:1.260,xg90_T:1.285},
-  {name:'Rúben Amorim',seasons:1,matches:38,shots:596,xG:66.7,goals:66,delta:-0.7,xg90_L:1.738,xg90_D:1.400,xg90_T:2.296},
-];
-
-const PLAYERS = [{"name":"Bruno Fernandes","shots":622,"xG":63.49,"goals":71,"delta":7.51,"conv_pct":11.4,"xGps":0.1021},{"name":"Marcus Rashford","shots":527,"xG":60.11,"goals":77,"delta":16.89,"conv_pct":14.6,"xGps":0.1141},{"name":"Paul Pogba","shots":266,"xG":29.56,"goals":24,"delta":-5.56,"conv_pct":9.0,"xGps":0.1111},{"name":"Anthony Martial","shots":249,"xG":34.25,"goals":48,"delta":13.75,"conv_pct":19.3,"xGps":0.1375},{"name":"Alejandro Garnacho","shots":208,"xG":19.05,"goals":16,"delta":-3.05,"conv_pct":7.7,"xGps":0.0916},{"name":"Mason Greenwood","shots":161,"xG":14.48,"goals":22,"delta":7.52,"conv_pct":13.7,"xGps":0.0899},{"name":"Casemiro","shots":157,"xG":13.94,"goals":15,"delta":1.06,"conv_pct":9.6,"xGps":0.0888},{"name":"Scott McTominay","shots":156,"xG":14.71,"goals":19,"delta":4.29,"conv_pct":12.2,"xGps":0.0943},{"name":"Harry Maguire","shots":142,"xG":14.68,"goals":8,"delta":-6.68,"conv_pct":5.6,"xGps":0.1034},{"name":"Romelu Lukaku","shots":141,"xG":23.57,"goals":28,"delta":4.43,"conv_pct":19.9,"xGps":0.1672},{"name":"Cristiano Ronaldo","shots":135,"xG":16.36,"goals":19,"delta":2.64,"conv_pct":14.1,"xGps":0.1212},{"name":"Diogo Dalot","shots":130,"xG":8.80,"goals":4,"delta":-4.80,"conv_pct":3.1,"xGps":0.0677},{"name":"Fred","shots":123,"xG":7.66,"goals":8,"delta":0.34,"conv_pct":6.5,"xGps":0.0622},{"name":"Antony","shots":121,"xG":9.83,"goals":5,"delta":-4.83,"conv_pct":4.1,"xGps":0.0813},{"name":"Jesse Lingard","shots":118,"xG":13.76,"goals":15,"delta":1.24,"conv_pct":12.7,"xGps":0.1166},{"name":"Amad Diallo","shots":111,"xG":9.89,"goals":11,"delta":1.11,"conv_pct":9.9,"xGps":0.0891},{"name":"Matheus Cunha","shots":90,"xG":7.60,"goals":10,"delta":2.40,"conv_pct":11.1,"xGps":0.0844},{"name":"Luke Shaw","shots":88,"xG":5.47,"goals":4,"delta":-1.47,"conv_pct":4.5,"xGps":0.0622},{"name":"Bryan Mbeumo","shots":73,"xG":10.72,"goals":11,"delta":0.28,"conv_pct":15.1,"xGps":0.1469},{"name":"Rasmus Højlund","shots":70,"xG":12.54,"goals":14,"delta":1.46,"conv_pct":20.0,"xGps":0.1791},{"name":"Juan Mata","shots":67,"xG":7.38,"goals":7,"delta":-0.38,"conv_pct":10.4,"xGps":0.1102},{"name":"Christian Eriksen","shots":67,"xG":6.83,"goals":3,"delta":-3.83,"conv_pct":4.5,"xGps":0.1020},{"name":"Daniel James","shots":63,"xG":6.01,"goals":6,"delta":-0.01,"conv_pct":9.5,"xGps":0.0954},{"name":"Benjamin Sesko","shots":61,"xG":9.79,"goals":11,"delta":1.21,"conv_pct":18.0,"xGps":0.1605},{"name":"Joshua Zirkzee","shots":53,"xG":7.99,"goals":5,"delta":-2.99,"conv_pct":9.4,"xGps":0.1508},{"name":"Edinson Cavani","shots":52,"xG":9.64,"goals":12,"delta":2.36,"conv_pct":23.1,"xGps":0.1854},{"name":"Jadon Sancho","shots":47,"xG":6.98,"goals":9,"delta":2.02,"conv_pct":19.1,"xGps":0.1484},{"name":"Mason Mount","shots":44,"xG":4.74,"goals":5,"delta":0.26,"conv_pct":11.4,"xGps":0.1077},{"name":"Kobbie Mainoo","shots":39,"xG":2.40,"goals":4,"delta":1.60,"conv_pct":10.3,"xGps":0.0615},{"name":"Patrick Dorgu","shots":36,"xG":3.23,"goals":4,"delta":0.77,"conv_pct":11.1,"xGps":0.0897},{"name":"Alexis Sánchez","shots":36,"xG":3.99,"goals":3,"delta":-0.99,"conv_pct":8.3,"xGps":0.1109},{"name":"Ashley Young","shots":33,"xG":1.52,"goals":4,"delta":2.48,"conv_pct":12.1,"xGps":0.0460},{"name":"Anthony Elanga","shots":33,"xG":3.08,"goals":3,"delta":-0.08,"conv_pct":9.1,"xGps":0.0934},{"name":"Lisandro Martínez","shots":32,"xG":2.15,"goals":3,"delta":0.85,"conv_pct":9.4,"xGps":0.0671},{"name":"Aaron Wan-Bissaka","shots":32,"xG":3.19,"goals":2,"delta":-1.19,"conv_pct":6.3,"xGps":0.0998},{"name":"Manuel Ugarte","shots":32,"xG":2.28,"goals":1,"delta":-1.28,"conv_pct":3.1,"xGps":0.0712},{"name":"Victor Lindelöf","shots":31,"xG":3.99,"goals":4,"delta":0.01,"conv_pct":12.9,"xGps":0.1288},{"name":"Matthijs de Ligt","shots":29,"xG":4.16,"goals":3,"delta":-1.16,"conv_pct":10.3,"xGps":0.1435},{"name":"Raphaël Varane","shots":25,"xG":3.03,"goals":2,"delta":-1.03,"conv_pct":8.0,"xGps":0.1214},{"name":"Chris Smalling","shots":24,"xG":3.62,"goals":5,"delta":1.38,"conv_pct":20.8,"xGps":0.1510},{"name":"Nemanja Matić","shots":49,"xG":3.60,"goals":2,"delta":-1.60,"conv_pct":4.1,"xGps":0.0734},{"name":"Andreas Pereira","shots":45,"xG":2.85,"goals":2,"delta":-0.85,"conv_pct":4.4,"xGps":0.0633}];
-
-// ═══════════════════════════════════════════════════
-// STATE & HELPERS
-// ═══════════════════════════════════════════════════
-let currentComp = 'premier_league';
-let currentSeason = 'all';
-let charts = {};
-const PL_SEASONS = ['2017/18','2018/19','2019/20','2020/21','2021/22','2022/23','2023/24','2024/25','2025/26'];
-
-function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
-function alpha(c,a){return c+Math.round(a*255).toString(16).padStart(2,'0');}
-
-function filteredSeasons(){
-  const seasons = [...new Set(SEASON_DATA.filter(d=>currentComp==='all'||d.comp===currentComp).map(d=>d.season))];
-  return seasons.sort();
+// ════════════════════════════════════════════════
+// THEME
+// ════════════════════════════════════════════════
+function cv(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+function toggleTheme(){
+  const r=document.documentElement;
+  const isLight=r.dataset.theme==='light';
+  r.dataset.theme=isLight?'':''+'light'.slice(0,isLight?0:5);
+  if(r.dataset.theme==='light'){r.dataset.theme='light';}else{delete r.dataset.theme;}
+  document.getElementById('themeBtn').textContent=r.dataset.theme==='light'?'☾ Dark':'☀ Light';
+  setTimeout(rerenderActive,30);
 }
 
-function filteredData(){
-  return SEASON_DATA.filter(d=>{
-    if(currentComp!=='all' && d.comp!==currentComp) return false;
-    if(currentSeason!=='all' && d.season!==currentSeason) return false;
-    return true;
-  });
-}
-
-function plFilteredData(){
-  const pl = SEASON_DATA.filter(d=>d.comp==='premier_league');
-  if(currentSeason==='all') return pl;
-  return pl.filter(d=>d.season===currentSeason);
-}
-
-function fmt(n,dec=1){return n==null?'—':Number(n).toFixed(dec);}
-function fmtD(n){if(n==null)return '—';const s=n>=0?'+':'';return s+Number(n).toFixed(1);}
-
-function baseOpts(){
-  const fg=css('--text'); const fg2=css('--text2'); const bd=css('--border');
+// ════════════════════════════════════════════════
+// CHART BASE OPTIONS
+// ════════════════════════════════════════════════
+function baseOpts(extra={}){
+  const grid=cv('--grid')||'#1e2535';
+  const t2=cv('--text2')||'#7a8499';
   return {
-    responsive:true, maintainAspectRatio:true,
+    responsive:true,maintainAspectRatio:true,
     plugins:{
       legend:{display:false},
       tooltip:{
-        backgroundColor:css('--surface'),
-        borderColor:css('--border'),
+        backgroundColor:cv('--surface2')||'#1e2535',
+        borderColor:cv('--border')||'#252d3d',
         borderWidth:1,
-        titleColor:fg,
-        bodyColor:fg2,
-        padding:10,
-        cornerRadius:8,
-        titleFont:{family:'Inter,system-ui',size:12,weight:'600'},
-        bodyFont:{family:'Inter,system-ui',size:11},
+        titleColor:cv('--text')||'#e8edf5',
+        bodyColor:t2,
+        padding:10,cornerRadius:8,
+        titleFont:{family:'Space Grotesk,Inter,sans-serif',size:12,weight:'600'},
+        bodyFont:{family:'Inter,sans-serif',size:11},
       }
     },
     scales:{
-      x:{ticks:{font:{family:'Inter,system-ui',size:11},color:fg2},grid:{color:alpha(bd,0.5)},border:{color:'transparent'}},
-      y:{ticks:{font:{family:'Inter,system-ui',size:11},color:fg2},grid:{color:alpha(bd,0.5)},border:{color:'transparent'}}
+      x:{ticks:{font:{family:'Inter,sans-serif',size:11},color:t2},grid:{color:grid},border:{color:'transparent'}},
+      y:{ticks:{font:{family:'Inter,sans-serif',size:11},color:t2},grid:{color:grid},border:{color:'transparent'}}
+    },
+    ...extra
+  };
+}
+function mkChart(id,type,data,opts){
+  if(charts[id]){charts[id].destroy();}
+  const ctx=document.getElementById(id);
+  if(!ctx)return null;
+  charts[id]=new Chart(ctx,{type,data,options:opts});
+  return charts[id];
+}
+function a(hex,alpha){
+  const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+const RED='#da291c',GOLD='#fbe122',BLUE='#60a5fa',GREEN='#4ade80',ORANGE='#f97316',NEG='#f87171';
+const MCOLORS=[RED,BLUE,GOLD,GREEN];
+const STATECOLORS={leading:BLUE,drawing:GOLD,trailing:RED};
+
+function legendPlugin(labels,colors){
+  return {
+    display:true,position:'top',
+    labels:{
+      font:{family:'Inter,sans-serif',size:11},
+      color:cv('--text2')||'#7a8499',
+      boxWidth:10,boxHeight:10,padding:12,
+      generateLabels:(chart)=>labels.map((l,i)=>({
+        text:l,
+        fillStyle:colors[i],
+        strokeStyle:colors[i],
+        lineWidth:0,
+        hidden:!chart.isDatasetVisible(i),
+        datasetIndex:i
+      }))
     }
   };
 }
 
-function mkChart(id,type,data,opts){
-  if(charts[id]){charts[id].destroy();}
-  const ctx=document.getElementById(id);
-  if(!ctx) return;
-  charts[id]=new Chart(ctx,{type,data,options:opts});
-  return charts[id];
+// ════════════════════════════════════════════════
+// HELPERS
+// ════════════════════════════════════════════════
+function fmt(n,d=1){return n==null?'—':Number(n).toFixed(d);}
+function fmtD(n){if(n==null)return'—';return(n>=0?'+':'')+Number(n).toFixed(1);}
+function filteredData(){
+  return SEASON_DATA.filter(d=>{
+    if(cComp!=='all'&&d.comp!==cComp)return false;
+    if(cSeason!=='all'&&d.season!==cSeason)return false;
+    return true;
+  });
+}
+function filteredSeasons(){
+  const seen=new Set();
+  return SEASON_DATA.filter(d=>{
+    if(cComp!=='all'&&d.comp!==cComp)return false;
+    if(cSeason!=='all'&&d.season!==cSeason)return false;
+    if(seen.has(d.season))return false;
+    seen.add(d.season);return true;
+  }).map(d=>d.season);
+}
+function aggBySeason(seasons,fd){
+  return seasons.map(s=>{
+    const rows=fd.filter(d=>d.season===s);
+    return{shots:rows.reduce((a,d)=>a+d.shots,0),xG:rows.reduce((a,d)=>a+d.xG,0),goals:rows.reduce((a,d)=>a+d.goals,0)};
+  });
 }
 
-// ═══════════════════════════════════════════════════
-// OVERVIEW TAB
-// ═══════════════════════════════════════════════════
+// ════════════════════════════════════════════════
+// OVERVIEW
+// ════════════════════════════════════════════════
 function renderOverview(){
   const fd=filteredData();
-  const totShots=fd.reduce((s,d)=>s+d.shots,0);
-  const totxG=fd.reduce((s,d)=>s+d.xG,0);
-  const totGoals=fd.reduce((s,d)=>s+d.goals,0);
-  const totDelta=totGoals-totxG;
-  const xGpS=totShots>0?totxG/totShots:0;
-  const conv=totShots>0?totGoals/totShots*100:0;
+  const tShots=fd.reduce((s,d)=>s+d.shots,0);
+  const txG=fd.reduce((s,d)=>s+d.xG,0);
+  const tGoals=fd.reduce((s,d)=>s+d.goals,0);
+  const delta=tGoals-txG;
+  const kpis=[
+    {label:'Total Shots',val:tShots.toLocaleString(),accent:BLUE},
+    {label:'Total xG',val:fmt(txG,0),accent:BLUE},
+    {label:'Goals',val:tGoals,accent:RED},
+    {label:'Δ Goals vs xG',val:(delta>=0?'+':'')+fmt(delta,1),accent:delta>=0?GREEN:NEG,cls:delta>=0?'pos':'neg-c'},
+    {label:'xG / Shot',val:tShots>0?fmt(txG/tShots,3):'—',accent:GOLD},
+    {label:'Conversion %',val:tShots>0?fmt(tGoals/tShots*100,1)+'%':'—',accent:GREEN},
+  ];
+  document.getElementById('kpi-ov').innerHTML=kpis.map(k=>`
+    <div class="kpi" style="--accent:${k.accent}">
+      <div class="kpi-label">${k.label}</div>
+      <div class="kpi-val ${k.cls||''}" style="color:${k.cls?'inherit':'var(--text)'}">${k.val}</div>
+    </div>`).join('');
 
-  document.getElementById('kpi-overview').innerHTML=`
-    <div class="kpi"><div class="kpi-accent" style="background:var(--c1)"></div><div class="kpi-label">Total Shots</div><div class="kpi-val">${totShots.toLocaleString()}</div></div>
-    <div class="kpi"><div class="kpi-accent" style="background:var(--c3)"></div><div class="kpi-label">Total xG</div><div class="kpi-val">${fmt(totxG,0)}</div></div>
-    <div class="kpi"><div class="kpi-accent" style="background:var(--c2)"></div><div class="kpi-label">Goals</div><div class="kpi-val">${totGoals}</div></div>
-    <div class="kpi"><div class="kpi-accent" style="background:${totDelta>=0?css('--pos'):css('--neg')}"></div><div class="kpi-label">Δ Goals vs xG</div><div class="kpi-val" style="color:${totDelta>=0?css('--pos'):css('--neg')}">${fmtD(totDelta)}</div><div class="kpi-delta">${totDelta>=0?'over':'under'} xG model</div></div>
-    <div class="kpi"><div class="kpi-accent" style="background:var(--c4)"></div><div class="kpi-label">xG / Shot</div><div class="kpi-val">${fmt(xGpS,3)}</div></div>
-    <div class="kpi"><div class="kpi-accent" style="background:var(--c3)"></div><div class="kpi-label">Conversion %</div><div class="kpi-val">${fmt(conv,1)}%</div></div>
-  `;
-
-  // Season trend (grouped bars: xG + Goals)
   const seasons=filteredSeasons();
-  const xGs=seasons.map(s=>fd.filter(d=>d.season===s).reduce((a,d)=>a+d.xG,0));
-  const goals=seasons.map(s=>fd.filter(d=>d.season===s).reduce((a,d)=>a+d.goals,0));
-  const c1=css('--c1'); const c2=css('--c2');
-
-  mkChart('ch-season-trend','bar',{
+  const agg=aggBySeason(seasons,fd);
+  const xGs=agg.map(a=>+a.xG.toFixed(1));
+  const goals=agg.map(a=>a.goals);
+  const opts=baseOpts();
+  opts.plugins.legend=legendPlugin(['xG','Goals'],[a(BLUE,.85),a(RED,.85)]);
+  opts.plugins.tooltip.callbacks={label:c=>c.dataset.label+': '+c.raw};
+  opts.scales.x.ticks.maxRotation=0;
+  mkChart('ch-trend','bar',{
     labels:seasons,
     datasets:[
-      {label:'xG',data:xGs,backgroundColor:alpha(c1,0.8),borderRadius:4,borderSkipped:'bottom',order:1},
-      {label:'Goals',data:goals,backgroundColor:alpha(c2,0.8),borderRadius:4,borderSkipped:'bottom',order:2},
+      {label:'xG',data:xGs,backgroundColor:a(BLUE,.8),borderRadius:4,borderSkipped:'bottom'},
+      {label:'Goals',data:goals,backgroundColor:a(RED,.8),borderRadius:4,borderSkipped:'bottom'},
     ]
-  },{
-    ...baseOpts(),
-    plugins:{...baseOpts().plugins,legend:{display:true,position:'top',labels:{font:{family:'Inter,system-ui',size:11},color:css('--text2'),boxWidth:10,boxHeight:10,padding:12}}},
-    scales:{
-      x:{...baseOpts().scales.x,ticks:{...baseOpts().scales.x.ticks,maxRotation:0}},
-      y:{...baseOpts().scales.y,title:{display:false},beginAtZero:true}
-    }
-  });
+  },opts);
 
-  // Delta bar (diverging)
-  const deltas=seasons.map(s=>fd.filter(d=>d.season===s).reduce((a,d)=>a+(d.goals-d.xG),0));
+  // Delta diverging
+  const deltas=seasons.map((s,i)=>agg[i].goals-agg[i].xG);
+  const opts2=baseOpts();
+  opts2.plugins.tooltip.callbacks={label:c=>(c.raw>=0?'+':'')+fmt(c.raw,1)+' goals vs xG'};
+  opts2.scales.y={...opts2.scales.y,title:{display:true,text:'Δ Goals',color:cv('--text2'),font:{size:11}}};
   mkChart('ch-delta','bar',{
     labels:seasons,
     datasets:[{
       label:'Δ Goals vs xG',
       data:deltas,
-      backgroundColor:deltas.map(v=>v>=0?alpha(c1,0.75):alpha(c2,0.75)),
-      borderRadius:4,
-      borderSkipped:false,
+      backgroundColor:deltas.map(v=>v>=0?a(GREEN,.8):a(NEG,.8)),
+      borderRadius:4,borderSkipped:false,
     }]
-  },{
-    ...baseOpts(),
-    indexAxis:'x',
-    scales:{
-      x:{...baseOpts().scales.x,ticks:{...baseOpts().scales.x.ticks,maxRotation:30,font:{size:10}}},
-      y:{...baseOpts().scales.y,title:{display:true,text:'Δ Goals',color:css('--text2'),font:{size:11}}}
-    },
-    plugins:{...baseOpts().plugins,tooltip:{...baseOpts().plugins.tooltip,callbacks:{label:c=>(c.raw>=0?'+':'')+c.raw.toFixed(1)+' goals vs xG'}}}
-  });
+  },opts2);
 
-  // Home/Away (PL only - seasons)
-  const ha_sub=document.getElementById('ha-sub');
-  if(currentComp!=='premier_league'&&currentComp!=='all'){
-    ha_sub.textContent='Home/Away data available for Premier League only';
-    if(charts['ch-homeaway']){charts['ch-homeaway'].destroy(); delete charts['ch-homeaway'];}
+  // Home/Away
+  const haSub=document.getElementById('ha-sub');
+  if(cComp!=='premier_league'&&cComp!=='all'){
+    haSub.textContent='Home/Away data available for Premier League only';
+    if(charts['ch-ha']){charts['ch-ha'].destroy();delete charts['ch-ha'];}
     return;
   }
-  ha_sub.textContent='Expected goals by venue — Premier League';
-  const haSeasons=PL_SEASONS.filter(s=>currentSeason==='all'||s===currentSeason);
-  const homeXG=haSeasons.map(s=>{const r=HOME_AWAY_DATA.find(d=>d.season===s&&d.home_away==='home');return r?r.xG:0;});
-  const awayXG=haSeasons.map(s=>{const r=HOME_AWAY_DATA.find(d=>d.season===s&&d.home_away==='away');return r?r.xG:0;});
-  const c3=css('--c3');
-  mkChart('ch-homeaway','bar',{
+  haSub.textContent='Expected goals by venue — Premier League';
+  const haSeasons=PL_SEASONS.filter(s=>cSeason==='all'||s===cSeason);
+  const homeXG=haSeasons.map(s=>(HOME_AWAY_DATA.find(d=>d.season===s&&d.home_away==='home')||{xG:0}).xG);
+  const awayXG=haSeasons.map(s=>(HOME_AWAY_DATA.find(d=>d.season===s&&d.home_away==='away')||{xG:0}).xG);
+  const opts3=baseOpts();
+  opts3.plugins.legend=legendPlugin(['Home','Away'],[a(RED,.8),a(BLUE,.8)]);
+  opts3.scales.x.ticks.maxRotation=30;
+  opts3.scales.x.ticks.font={size:10};
+  opts3.scales.y={...opts3.scales.y,title:{display:true,text:'xG',color:cv('--text2'),font:{size:11}},beginAtZero:true};
+  mkChart('ch-ha','bar',{
     labels:haSeasons,
     datasets:[
-      {label:'Home',data:homeXG,backgroundColor:alpha(c1,0.8),borderRadius:4,borderSkipped:'bottom'},
-      {label:'Away',data:awayXG,backgroundColor:alpha(c3,0.8),borderRadius:4,borderSkipped:'bottom'},
+      {label:'Home',data:homeXG,backgroundColor:a(RED,.75),borderRadius:4,borderSkipped:'bottom'},
+      {label:'Away',data:awayXG,backgroundColor:a(BLUE,.75),borderRadius:4,borderSkipped:'bottom'},
     ]
-  },{
-    ...baseOpts(),
-    plugins:{...baseOpts().plugins,legend:{display:true,position:'top',labels:{font:{family:'Inter,system-ui',size:11},color:css('--text2'),boxWidth:10,boxHeight:10,padding:12}}},
-    scales:{
-      x:{...baseOpts().scales.x,ticks:{...baseOpts().scales.x.ticks,maxRotation:30,font:{size:10}}},
-      y:{...baseOpts().scales.y,title:{display:true,text:'xG',color:css('--text2'),font:{size:11}},beginAtZero:true}
-    }
-  });
+  },opts3);
 }
 
-// ═══════════════════════════════════════════════════
-// GAME STATE TAB
-// ═══════════════════════════════════════════════════
+// ════════════════════════════════════════════════
+// GAME STATE
+// ════════════════════════════════════════════════
 function renderGamestate(){
-  const comp=currentComp==='all'?'premier_league':currentComp;
+  const comp=cComp==='all'?'premier_league':cComp;
   const gs=GS_XG90_BY_COMP[comp];
-  const c1=css('--c1'); const c2=css('--c2'); const c3=css('--c3');
-  const compLabel=comp==='premier_league'?'Premier League':comp==='ucl'?'Champions League':'Europa League';
-
+  const compLabel={premier_league:'Premier League',ucl:'Champions League',uel:'Europa League'}[comp];
   document.getElementById('kpi-gs').innerHTML=`
-    <div class="kpi"><div class="kpi-accent" style="background:var(--c1)"></div><div class="kpi-label">xG/90 — Leading</div><div class="kpi-val">${fmt(gs.leading,3)}</div><div class="kpi-delta">${compLabel}</div></div>
-    <div class="kpi"><div class="kpi-accent" style="background:var(--c3)"></div><div class="kpi-label">xG/90 — Drawing</div><div class="kpi-val">${fmt(gs.drawing,3)}</div><div class="kpi-delta">${compLabel}</div></div>
-    <div class="kpi"><div class="kpi-accent" style="background:var(--c2)"></div><div class="kpi-label">xG/90 — Trailing</div><div class="kpi-val">${fmt(gs.trailing,3)}</div><div class="kpi-delta">${compLabel}</div></div>
-    <div class="kpi"><div class="kpi-accent" style="background:var(--c4)"></div><div class="kpi-label">Lead vs Trail Δ</div><div class="kpi-val" style="color:${(gs.leading-gs.trailing)>=0?css('--pos'):css('--neg')}">${fmtD(gs.leading-gs.trailing)}</div><div class="kpi-delta">xG/90 when leading minus trailing</div></div>
-  `;
+    <div class="kpi" style="--accent:${BLUE}"><div class="kpi-label">xG/90 — Leading</div><div class="kpi-val">${fmt(gs.leading,3)}</div><div class="kpi-delta">${compLabel}</div></div>
+    <div class="kpi" style="--accent:${GOLD}"><div class="kpi-label">xG/90 — Drawing</div><div class="kpi-val">${fmt(gs.drawing,3)}</div><div class="kpi-delta">${compLabel}</div></div>
+    <div class="kpi" style="--accent:${RED}"><div class="kpi-label">xG/90 — Trailing</div><div class="kpi-val">${fmt(gs.trailing,3)}</div><div class="kpi-delta">${compLabel}</div></div>
+    <div class="kpi" style="--accent:${(gs.leading-gs.trailing)>=0?GREEN:NEG}"><div class="kpi-label">Lead vs Trail Δ</div><div class="kpi-val ${(gs.leading-gs.trailing)>=0?'pos':'neg-c'}">${fmtD(gs.leading-gs.trailing)}</div><div class="kpi-delta">xG/90 when leading minus trailing</div></div>`;
 
-  // xG/90 by state bar
-  mkChart('ch-gs-xg90','bar',{
+  const opts1=baseOpts();
+  opts1.plugins.tooltip.callbacks={label:c=>c.raw.toFixed(3)+' xG per 90 min'};
+  opts1.scales.y={...opts1.scales.y,suggestedMin:0.9,suggestedMax:2.3,title:{display:true,text:'xG / 90',color:cv('--text2'),font:{size:11}}};
+  mkChart('ch-gs90','bar',{
     labels:['Leading','Drawing','Trailing'],
     datasets:[{
       label:'xG / 90',
       data:[gs.leading,gs.drawing,gs.trailing],
-      backgroundColor:[alpha(c1,0.8),alpha(c3,0.8),alpha(c2,0.8)],
-      borderRadius:6,
-      borderSkipped:'bottom',
+      backgroundColor:[a(BLUE,.8),a(GOLD,.8),a(RED,.8)],
+      borderRadius:6,borderSkipped:'bottom',
     }]
-  },{
-    ...baseOpts(),
-    scales:{
-      x:{...baseOpts().scales.x},
-      y:{...baseOpts().scales.y,title:{display:true,text:'xG / 90',color:css('--text2'),font:{size:11}},suggestedMin:0.9,suggestedMax:2.3}
-    },
-    plugins:{...baseOpts().plugins,tooltip:{...baseOpts().plugins.tooltip,callbacks:{label:c=>c.raw.toFixed(3)+' xG per 90 min'}}}
-  });
+  },opts1);
 
-  // Shot volume by state
-  const compData=SEASON_DATA.filter(d=>d.comp===(currentComp==='all'?'premier_league':currentComp));
-  const seasons=compData.map(d=>d.season);
-  const gsRows=comp==='premier_league'?GS_BY_SEASON:{};
-  if(comp==='premier_league'){
-    const lShots=seasons.map(s=>(GS_BY_SEASON[s]||[]).find(g=>g.state==='leading')?.shots||0);
-    const dShots=seasons.map(s=>(GS_BY_SEASON[s]||[]).find(g=>g.state==='drawing')?.shots||0);
-    const tShots=seasons.map(s=>(GS_BY_SEASON[s]||[]).find(g=>g.state==='trailing')?.shots||0);
-    mkChart('ch-gs-shots','bar',{
-      labels:seasons,
-      datasets:[
-        {label:'Leading',data:lShots,backgroundColor:alpha(c1,0.8),borderRadius:4,borderSkipped:'bottom'},
-        {label:'Drawing',data:dShots,backgroundColor:alpha(c3,0.8),borderRadius:4,borderSkipped:'bottom'},
-        {label:'Trailing',data:tShots,backgroundColor:alpha(c2,0.8),borderRadius:4,borderSkipped:'bottom'},
-      ]
-    },{
-      ...baseOpts(),
-      plugins:{...baseOpts().plugins,legend:{display:true,position:'top',labels:{font:{family:'Inter,system-ui',size:11},color:css('--text2'),boxWidth:10,boxHeight:10,padding:12}}},
-      scales:{
-        x:{...baseOpts().scales.x,ticks:{...baseOpts().scales.x.ticks,maxRotation:30,font:{size:10}}},
-        y:{...baseOpts().scales.y,title:{display:true,text:'Shots',color:css('--text2'),font:{size:11}},beginAtZero:true}
-      }
-    });
-  }
-
-  // xG/90 trend over seasons (PL, 3 lines)
-  const plS=PL_SEASONS;
-  const lXg90=plS.map(s=>(GS_BY_SEASON[s]||[]).find(g=>g.state==='leading')?.xg90||null);
-  const dXg90=plS.map(s=>(GS_BY_SEASON[s]||[]).find(g=>g.state==='drawing')?.xg90||null);
-  const tXg90=plS.map(s=>(GS_BY_SEASON[s]||[]).find(g=>g.state==='trailing')?.xg90||null);
-  mkChart('ch-gs-trend','line',{
-    labels:plS,
+  // Shot volume by state grouped
+  const lS=PL_SEASONS.map(s=>(GS_BY_SEASON[s]||[]).find(g=>g.state==='leading')?.shots||0);
+  const dS=PL_SEASONS.map(s=>(GS_BY_SEASON[s]||[]).find(g=>g.state==='drawing')?.shots||0);
+  const tS=PL_SEASONS.map(s=>(GS_BY_SEASON[s]||[]).find(g=>g.state==='trailing')?.shots||0);
+  const opts2=baseOpts();
+  opts2.plugins.legend=legendPlugin(['Leading','Drawing','Trailing'],[a(BLUE,.8),a(GOLD,.8),a(RED,.8)]);
+  opts2.scales.x.ticks.maxRotation=30;opts2.scales.x.ticks.font={size:10};
+  opts2.scales.y={...opts2.scales.y,beginAtZero:true,title:{display:true,text:'Shots',color:cv('--text2'),font:{size:11}}};
+  mkChart('ch-gsvol','bar',{
+    labels:PL_SEASONS,
     datasets:[
-      {label:'Leading',data:lXg90,borderColor:c1,backgroundColor:alpha(c1,0.1),borderWidth:2,pointRadius:4,pointHoverRadius:6,tension:0.3,fill:false},
-      {label:'Drawing',data:dXg90,borderColor:c3,backgroundColor:alpha(c3,0.1),borderWidth:2,pointRadius:4,pointHoverRadius:6,tension:0.3,fill:false},
-      {label:'Trailing',data:tXg90,borderColor:c2,backgroundColor:alpha(c2,0.1),borderWidth:2,pointRadius:4,pointHoverRadius:6,tension:0.3,fill:false},
+      {label:'Leading',data:lS,backgroundColor:a(BLUE,.8),borderRadius:3,borderSkipped:'bottom'},
+      {label:'Drawing',data:dS,backgroundColor:a(GOLD,.8),borderRadius:3,borderSkipped:'bottom'},
+      {label:'Trailing',data:tS,backgroundColor:a(RED,.8),borderRadius:3,borderSkipped:'bottom'},
     ]
-  },{
-    ...baseOpts(),
-    plugins:{...baseOpts().plugins,legend:{display:true,position:'top',labels:{font:{family:'Inter,system-ui',size:11},color:css('--text2'),boxWidth:10,boxHeight:10,padding:12}}},
-    scales:{
-      x:{...baseOpts().scales.x,ticks:{...baseOpts().scales.x.ticks,maxRotation:0}},
-      y:{...baseOpts().scales.y,title:{display:true,text:'xG / 90',color:css('--text2'),font:{size:11}},suggestedMin:0.9,suggestedMax:2.5}
-    },
-    plugins:{...baseOpts().plugins,
-      legend:{display:true,position:'top',labels:{font:{family:'Inter,system-ui',size:11},color:css('--text2'),boxWidth:16,boxHeight:2,padding:12}},
-      tooltip:{...baseOpts().plugins.tooltip,callbacks:{label:c=>c.dataset.label+': '+c.raw?.toFixed(3)+' xG/90'}}
-    }
-  });
+  },opts2);
 
-  // Stacked bar: shots by state per season (PL)
-  const lS=plS.map(s=>(GS_BY_SEASON[s]||[]).find(g=>g.state==='leading')?.shots||0);
-  const dS=plS.map(s=>(GS_BY_SEASON[s]||[]).find(g=>g.state==='drawing')?.shots||0);
-  const tS=plS.map(s=>(GS_BY_SEASON[s]||[]).find(g=>g.state==='trailing')?.shots||0);
-  mkChart('ch-gs-stacked','bar',{
-    labels:plS,
+  // xG/90 trend lines
+  const lX=PL_SEASONS.map(s=>(GS_BY_SEASON[s]||[]).find(g=>g.state==='leading')?.xg90||null);
+  const dX=PL_SEASONS.map(s=>(GS_BY_SEASON[s]||[]).find(g=>g.state==='drawing')?.xg90||null);
+  const tX=PL_SEASONS.map(s=>(GS_BY_SEASON[s]||[]).find(g=>g.state==='trailing')?.xg90||null);
+  const opts3=baseOpts();
+  opts3.plugins.legend=legendPlugin(['Leading','Drawing','Trailing'],[BLUE,GOLD,RED]);
+  opts3.scales.x.ticks.maxRotation=0;
+  opts3.scales.y={...opts3.scales.y,suggestedMin:0.9,suggestedMax:2.5,title:{display:true,text:'xG / 90',color:cv('--text2'),font:{size:11}}};
+  opts3.plugins.tooltip.callbacks={label:c=>c.dataset.label+': '+(c.raw||0).toFixed(3)};
+  mkChart('ch-gstrend','line',{
+    labels:PL_SEASONS,
     datasets:[
-      {label:'Leading',data:lS,backgroundColor:alpha(c1,0.8),borderRadius:0,stack:'shots'},
-      {label:'Drawing',data:dS,backgroundColor:alpha(c3,0.8),borderRadius:0,stack:'shots'},
-      {label:'Trailing',data:tS,backgroundColor:alpha(c2,0.8),borderRadius:0,stack:'shots'},
+      {label:'Leading',data:lX,borderColor:BLUE,backgroundColor:a(BLUE,.08),borderWidth:2,pointRadius:4,pointHoverRadius:6,tension:.3,fill:false},
+      {label:'Drawing',data:dX,borderColor:GOLD,backgroundColor:a(GOLD,.08),borderWidth:2,pointRadius:4,pointHoverRadius:6,tension:.3,fill:false},
+      {label:'Trailing',data:tX,borderColor:RED,backgroundColor:a(RED,.08),borderWidth:2,pointRadius:4,pointHoverRadius:6,tension:.3,fill:false},
     ]
-  },{
-    ...baseOpts(),
-    plugins:{...baseOpts().plugins,legend:{display:true,position:'top',labels:{font:{family:'Inter,system-ui',size:11},color:css('--text2'),boxWidth:10,boxHeight:10,padding:12}}},
-    scales:{
-      x:{...baseOpts().scales.x,ticks:{...baseOpts().scales.x.ticks,maxRotation:0},stacked:true},
-      y:{...baseOpts().scales.y,stacked:true,title:{display:true,text:'Shots',color:css('--text2'),font:{size:11}},beginAtZero:true}
-    }
-  });
+  },opts3);
+
+  // Stacked
+  const opts4=baseOpts();
+  opts4.plugins.legend=legendPlugin(['Leading','Drawing','Trailing'],[a(BLUE,.8),a(GOLD,.8),a(RED,.8)]);
+  opts4.scales.x={...opts4.scales.x,stacked:true,ticks:{maxRotation:0,font:{family:'Inter,sans-serif',size:11},color:cv('--text2')||'#7a8499'},grid:{color:cv('--grid')||'#1e2535'},border:{color:'transparent'}};
+  opts4.scales.y={...opts4.scales.y,stacked:true,beginAtZero:true,title:{display:true,text:'Shots',color:cv('--text2'),font:{size:11}}};
+  mkChart('ch-gsstack','bar',{
+    labels:PL_SEASONS,
+    datasets:[
+      {label:'Leading',data:lS,backgroundColor:a(BLUE,.8),stack:'s'},
+      {label:'Drawing',data:dS,backgroundColor:a(GOLD,.8),stack:'s'},
+      {label:'Trailing',data:tS,backgroundColor:a(RED,.8),stack:'s'},
+    ]
+  },opts4);
 }
 
-// ═══════════════════════════════════════════════════
-// MANAGERS TAB
-// ═══════════════════════════════════════════════════
+// ════════════════════════════════════════════════
+// MANAGERS
+// ════════════════════════════════════════════════
 function renderManagers(){
-  const c1=css('--c1'); const c2=css('--c2'); const c3=css('--c3'); const c4=css('--c4');
-  const mColors=[alpha(c1,0.85),alpha(c2,0.85),alpha(c3,0.85),alpha(c4,0.85)];
-  const mNames=MANAGERS.map(m=>m.name.split(' ').slice(-1)[0]); // last name
-
-  // KPI tiles per manager
-  document.getElementById('kpi-mgr').innerHTML=MANAGERS.map((m,i)=>`
-    <div class="kpi"><div class="kpi-accent" style="background:${[css('--c1'),css('--c2'),css('--c3'),css('--c4')][i]}"></div>
-      <div class="kpi-label">${m.name.split(' ').pop()}</div>
-      <div class="kpi-val">${m.goals}</div>
-      <div class="kpi-delta ${m.delta>=0?'pos':'neg'}">${fmtD(m.delta)} vs xG · ${m.seasons} season${m.seasons>1?'s':''}</div>
+  const mTiles=document.getElementById('mgr-tiles');
+  mTiles.innerHTML=MANAGERS.map((m,i)=>`
+    <div class="mgr-tile" style="border-left:3px solid ${MCOLORS[i]}">
+      <div class="mgr-name">${m.name.split(' ').pop()}</div>
+      <div class="mgr-stat">${m.goals}</div>
+      <div class="mgr-sub ${m.delta>=0?'pos':'neg-c'}">${fmtD(m.delta)} vs xG · ${m.seasons} season${m.seasons>1?'s':''}</div>
     </div>`).join('');
 
-  // xG/90 by state per manager (grouped: 4 managers, 3 state datasets)
-  mkChart('ch-mgr-gs','bar',{
+  const mNames=MANAGERS.map(m=>m.name.split(' ').pop());
+  const opts1=baseOpts();
+  opts1.plugins.legend=legendPlugin(['Leading','Drawing','Trailing'],[a(BLUE,.8),a(GOLD,.8),a(RED,.8)]);
+  opts1.scales.y={...opts1.scales.y,suggestedMin:.9,suggestedMax:2.5,title:{display:true,text:'xG/90',color:cv('--text2'),font:{size:11}}};
+  mkChart('ch-mgrgs','bar',{
     labels:mNames,
     datasets:[
-      {label:'Leading',data:MANAGERS.map(m=>m.xg90_L),backgroundColor:mNames.map(()=>alpha(c1,0.8)),borderRadius:4,borderSkipped:'bottom'},
-      {label:'Drawing',data:MANAGERS.map(m=>m.xg90_D),backgroundColor:mNames.map(()=>alpha(c3,0.8)),borderRadius:4,borderSkipped:'bottom'},
-      {label:'Trailing',data:MANAGERS.map(m=>m.xg90_T),backgroundColor:mNames.map(()=>alpha(c2,0.8)),borderRadius:4,borderSkipped:'bottom'},
+      {label:'Leading',data:MANAGERS.map(m=>m.xg90_L),backgroundColor:MANAGERS.map(()=>a(BLUE,.8)),borderRadius:4,borderSkipped:'bottom'},
+      {label:'Drawing',data:MANAGERS.map(m=>m.xg90_D),backgroundColor:MANAGERS.map(()=>a(GOLD,.8)),borderRadius:4,borderSkipped:'bottom'},
+      {label:'Trailing',data:MANAGERS.map(m=>m.xg90_T),backgroundColor:MANAGERS.map(()=>a(RED,.8)),borderRadius:4,borderSkipped:'bottom'},
     ]
-  },{
-    ...baseOpts(),
-    plugins:{...baseOpts().plugins,legend:{display:true,position:'top',labels:{font:{family:'Inter,system-ui',size:11},color:css('--text2'),boxWidth:10,boxHeight:10,padding:12}}},
-    scales:{
-      x:{...baseOpts().scales.x},
-      y:{...baseOpts().scales.y,title:{display:true,text:'xG / 90',color:css('--text2'),font:{size:11}},suggestedMin:0.9,suggestedMax:2.5}
-    }
-  });
+  },opts1);
 
-  // Goals vs xG bar (grouped: xG vs goals per manager)
-  mkChart('ch-mgr-perf','bar',{
+  const opts2=baseOpts();
+  opts2.plugins.legend=legendPlugin(['xG','Goals'],[a(BLUE,.8),a(RED,.8)]);
+  opts2.scales.y={...opts2.scales.y,beginAtZero:true,title:{display:true,text:'Per season',color:cv('--text2'),font:{size:11}}};
+  opts2.plugins.tooltip.callbacks={label:c=>c.dataset.label+': '+c.raw.toFixed(1)+' per season'};
+  mkChart('ch-mgrperf','bar',{
     labels:mNames,
     datasets:[
-      {label:'xG',data:MANAGERS.map(m=>+(m.xG/m.seasons).toFixed(1)),backgroundColor:mNames.map(()=>alpha(c1,0.8)),borderRadius:4,borderSkipped:'bottom'},
-      {label:'Goals',data:MANAGERS.map(m=>+(m.goals/m.seasons).toFixed(1)),backgroundColor:mNames.map(()=>alpha(c2,0.8)),borderRadius:4,borderSkipped:'bottom'},
+      {label:'xG',data:MANAGERS.map(m=>+(m.xG/m.seasons).toFixed(1)),backgroundColor:MANAGERS.map(()=>a(BLUE,.8)),borderRadius:4,borderSkipped:'bottom'},
+      {label:'Goals',data:MANAGERS.map(m=>+(m.goals/m.seasons).toFixed(1)),backgroundColor:MANAGERS.map(()=>a(RED,.8)),borderRadius:4,borderSkipped:'bottom'},
     ]
-  },{
-    ...baseOpts(),
-    plugins:{...baseOpts().plugins,
-      legend:{display:true,position:'top',labels:{font:{family:'Inter,system-ui',size:11},color:css('--text2'),boxWidth:10,boxHeight:10,padding:12}},
-      tooltip:{...baseOpts().plugins.tooltip,callbacks:{label:c=>c.dataset.label+': '+c.raw.toFixed(1)+' per season'}}
-    },
-    scales:{
-      x:{...baseOpts().scales.x},
-      y:{...baseOpts().scales.y,title:{display:true,text:'Per season',color:css('--text2'),font:{size:11}},beginAtZero:true}
-    }
-  });
+  },opts2);
 
-  // Manager table
-  const tbody=document.getElementById('tbody-mgr');
-  tbody.innerHTML=MANAGERS.map(m=>`<tr>
+  document.getElementById('tbody-mgr').innerHTML=MANAGERS.map(m=>`<tr>
     <td><strong>${m.name}</strong></td>
-    <td>${m.seasons}</td>
-    <td>${m.matches}</td>
-    <td>${m.shots.toLocaleString()}</td>
-    <td>${fmt(m.xG,1)}</td>
-    <td>${m.goals}</td>
+    <td>${m.seasons}</td><td>${m.matches}</td><td>${m.shots.toLocaleString()}</td>
+    <td>${fmt(m.xG,1)}</td><td>${m.goals}</td>
     <td class="${m.delta>=0?'dp':'dn'}">${fmtD(m.delta)}</td>
-    <td>${fmt(m.xg90_L,3)}</td>
-    <td>${fmt(m.xg90_D,3)}</td>
-    <td>${fmt(m.xg90_T,3)}</td>
+    <td>${fmt(m.xg90_L,3)}</td><td>${fmt(m.xg90_D,3)}</td><td>${fmt(m.xg90_T,3)}</td>
   </tr>`).join('');
 }
 
-// ═══════════════════════════════════════════════════
-// PLAYERS TAB
-// ═══════════════════════════════════════════════════
+// ════════════════════════════════════════════════
+// PLAYERS
+// ════════════════════════════════════════════════
 function renderPlayers(){
-  const c1=css('--c1'); const c2=css('--c2');
   const totalxG=PLAYERS.reduce((s,p)=>s+p.xG,0);
   const hhi=PLAYERS.reduce((s,p)=>s+Math.pow(p.xG/totalxG,2),0);
-  const top=PLAYERS[0];
+  document.getElementById('kpi-pl').innerHTML=`
+    <div class="kpi" style="--accent:${BLUE}"><div class="kpi-label">HHI Concentration</div><div class="kpi-val">${fmt(hhi,4)}</div><div class="kpi-delta">dispersed (0=equal, 1=monopoly)</div></div>
+    <div class="kpi" style="--accent:${RED}"><div class="kpi-label">Top xG (Fernandes)</div><div class="kpi-val">${fmt(PLAYERS[0].xG,1)}</div><div class="kpi-delta">${fmt(PLAYERS[0].xG/totalxG*100,1)}% squad share</div></div>
+    <div class="kpi" style="--accent:${GREEN}"><div class="kpi-label">Best Overperformer</div><div class="kpi-val pos">+${fmt(PLAYERS.filter(p=>p.shots>=50).sort((a,b)=>b.delta-a.delta)[0].delta,1)}</div><div class="kpi-delta">${PLAYERS.filter(p=>p.shots>=50).sort((a,b)=>b.delta-a.delta)[0].name.split(' ').pop()}</div></div>
+    <div class="kpi" style="--accent:${GOLD}"><div class="kpi-label">Qualified Players</div><div class="kpi-val">${PLAYERS.length}</div><div class="kpi-delta">≥20 PL shots</div></div>`;
 
-  document.getElementById('kpi-players').innerHTML=`
-    <div class="kpi"><div class="kpi-accent" style="background:var(--c1)"></div><div class="kpi-label">HHI (Concentration)</div><div class="kpi-val">${fmt(hhi,4)}</div><div class="kpi-delta">dispersed (0=equal, 1=monopoly)</div></div>
-    <div class="kpi"><div class="kpi-accent" style="background:var(--c3)"></div><div class="kpi-label">Top Scorer (xG)</div><div class="kpi-val">${top.xG}</div><div class="kpi-delta">${top.name} · ${fmt(top.xG/totalxG*100,1)}% squad share</div></div>
-    <div class="kpi"><div class="kpi-accent" style="background:var(--c2)"></div><div class="kpi-label">Best Overperformer</div><div class="kpi-val">+${PLAYERS.filter(p=>p.shots>=50).sort((a,b)=>b.delta-a.delta)[0]?.delta.toFixed(1)}</div><div class="kpi-delta">${PLAYERS.filter(p=>p.shots>=50).sort((a,b)=>b.delta-a.delta)[0]?.name}</div></div>
-    <div class="kpi"><div class="kpi-accent" style="background:var(--c4)"></div><div class="kpi-label">Qualified Players</div><div class="kpi-val">${PLAYERS.length}</div><div class="kpi-delta">≥ 20 PL shots</div></div>
-  `;
+  // HHI bar
+  const top6=PLAYERS.slice(0,6);
+  const othersxG=totalxG-top6.reduce((s,p)=>s+p.xG,0);
+  const all=[...top6,{name:'Others',xG:othersxG}];
+  const hCols=[RED,BLUE,GOLD,GREEN,ORANGE,'#a855f7','#7a8499'];
+  document.getElementById('hhi-bar').innerHTML=all.map((p,i)=>`<div class="hhi-seg" style="flex:${p.xG/totalxG};background:${hCols[i]}"></div>`).join('');
+  document.getElementById('hhi-labels').innerHTML=all.map((p,i)=>`<div class="hhi-lbl" style="flex:${p.xG/totalxG};color:${hCols[i]}">${p.name.split(' ').pop()}</div>`).join('');
 
-  // Top 15 by shots horizontal bar
-  const top15=PLAYERS.slice(0,15);
-  mkChart('ch-players-bar','bar',{
-    labels:top15.map(p=>p.name.split(' ').pop()),
+  // Top 15 bar
+  const sortKey=document.querySelector('input[name="plSort"]:checked')?.value||'shots';
+  const sorted15=[...PLAYERS].sort((a,b)=>b[sortKey]-a[sortKey]).slice(0,15);
+  const opts1=baseOpts();
+  opts1.indexAxis='y';
+  opts1.scales.x={...opts1.scales.x,beginAtZero:true,title:{display:true,text:sortKey==='shots'?'Shots':sortKey,color:cv('--text2'),font:{size:11}}};
+  opts1.scales.y={...opts1.scales.y,ticks:{font:{family:'Inter,sans-serif',size:11},color:cv('--text2')||'#7a8499'}};
+  opts1.plugins.tooltip.callbacks={label:c=>{const p=sorted15[c.dataIndex];return[`Shots: ${p.shots}`,`xG: ${fmt(p.xG,2)}`,`Goals: ${p.goals}`,`Δ: ${fmtD(p.delta)}`];}};
+  mkChart('ch-plshots','bar',{
+    labels:sorted15.map(p=>p.name.split(' ').pop()),
     datasets:[{
-      label:'Shots',
-      data:top15.map(p=>p.shots),
-      backgroundColor:top15.map(p=>p.delta>=0?alpha(c1,0.8):alpha(c2,0.8)),
-      borderRadius:4,
-      borderSkipped:'left',
+      label:sortKey,data:sorted15.map(p=>p[sortKey]),
+      backgroundColor:sorted15.map(p=>p.delta>=0?a(GREEN,.75):a(NEG,.75)),
+      borderRadius:3,borderSkipped:'left',
     }]
-  },{
-    ...baseOpts(),
-    indexAxis:'y',
-    scales:{
-      x:{...baseOpts().scales.x,title:{display:true,text:'Shots',color:css('--text2'),font:{size:11}},beginAtZero:true},
-      y:{...baseOpts().scales.y,ticks:{...baseOpts().scales.y.ticks,font:{size:11}}}
-    },
-    plugins:{...baseOpts().plugins,tooltip:{...baseOpts().plugins.tooltip,
-      callbacks:{label:c=>{const p=top15[c.dataIndex];return[`Shots: ${p.shots}`,`xG: ${p.xG}`,`Goals: ${p.goals}`,`Δ Goals: ${fmtD(p.delta)}`];}}
-    }}
-  });
+  },opts1);
 
-  // Top 20 delta bar
-  const top20d=PLAYERS.slice(0,20).sort((a,b)=>b.delta-a.delta);
-  mkChart('ch-players-delta','bar',{
+  // Delta top20
+  const top20d=[...PLAYERS].slice(0,20).sort((a,b)=>b.delta-a.delta);
+  const opts2=baseOpts();
+  opts2.indexAxis='y';
+  opts2.scales.x={...opts2.scales.x,title:{display:true,text:'Δ Goals vs xG',color:cv('--text2'),font:{size:11}}};
+  opts2.scales.y={...opts2.scales.y,ticks:{font:{family:'Inter,sans-serif',size:11},color:cv('--text2')||'#7a8499'}};
+  opts2.plugins.tooltip.callbacks={label:c=>{const p=top20d[c.dataIndex];return[`Δ: ${fmtD(p.delta)}`,`Goals: ${p.goals}`,`xG: ${fmt(p.xG,2)}`];}};
+  mkChart('ch-pldelta','bar',{
     labels:top20d.map(p=>p.name.split(' ').pop()),
     datasets:[{
-      label:'Δ Goals vs xG',
-      data:top20d.map(p=>p.delta),
-      backgroundColor:top20d.map(p=>p.delta>=0?alpha(c1,0.8):alpha(c2,0.8)),
-      borderRadius:4,
-      borderSkipped:false,
+      label:'Δ Goals vs xG',data:top20d.map(p=>p.delta),
+      backgroundColor:top20d.map(p=>p.delta>=0?a(GREEN,.8):a(NEG,.8)),
+      borderRadius:3,borderSkipped:false,
     }]
-  },{
-    ...baseOpts(),
-    indexAxis:'y',
-    scales:{
-      x:{...baseOpts().scales.x,title:{display:true,text:'Δ Goals vs xG',color:css('--text2'),font:{size:11}}},
-      y:{...baseOpts().scales.y,ticks:{...baseOpts().scales.y.ticks,font:{size:11}}}
-    },
-    plugins:{...baseOpts().plugins,tooltip:{...baseOpts().plugins.tooltip,
-      callbacks:{label:c=>{const p=top20d[c.dataIndex];return[`Δ Goals: ${fmtD(p.delta)}`,`Goals: ${p.goals}`,`xG: ${p.xG}`,`Shots: ${p.shots}`];}}
-    }}
-  });
+  },opts2);
 
-  // Player table
-  const tbody=document.getElementById('tbody-players');
-  tbody.innerHTML=PLAYERS.map(p=>{
-    const share=p.xG/totalxG;
-    const barW=Math.round(share*200);
-    return `<tr>
-      <td><strong>${p.name}</strong></td>
-      <td>${p.shots}</td>
-      <td>${fmt(p.xG,2)}</td>
-      <td>${p.goals}</td>
-      <td class="${p.delta>=0?'dp':'dn'}">${fmtD(p.delta)}</td>
-      <td>${fmt(p.conv_pct,1)}%</td>
-      <td>${fmt(p.xGps,3)}</td>
-      <td><span style="display:inline-flex;align-items:center;gap:4px"><span class="player-share" style="width:${barW}px"></span><span style="font-size:.7rem;color:var(--text2)">${fmt(share*100,1)}%</span></span></td>
-    </tr>`;
-  }).join('');
+  renderPlayerTable(PLAYERS);
+  populateCompareDropdowns();
 }
 
-// ═══════════════════════════════════════════════════
-// SHOT PROFILE TAB
-// ═══════════════════════════════════════════════════
-function renderShots(){
-  const sel=currentSeason==='all'?null:currentSeason;
-  const c1=css('--c1'); const c2=css('--c2'); const c3=css('--c3');
+function renderPlayerTable(data){
+  const totalxG=PLAYERS.reduce((s,p)=>s+p.xG,0);
+  document.getElementById('tbody-players').innerHTML=data.map(p=>{
+    const share=p.xG/totalxG;
+    const bw=Math.round(share*160);
+    return`<tr>
+      <td><strong>${p.name}</strong></td>
+      <td>${p.shots}</td><td>${fmt(p.xG,2)}</td><td>${p.goals}</td>
+      <td class="${p.delta>=0?'dp':'dn'}">${fmtD(p.delta)}</td>
+      <td>${fmt(p.conv_pct,1)}%</td><td>${fmt(p.xGps,3)}</td>
+      <td><span class="share-bar" style="width:${bw}px"></span>${fmt(share*100,1)}%</td>
+    </tr>`;
+  }).join('');
+  updateColVis();
+}
 
-  // Situation
+function filterPlayerTable(){
+  const q=document.getElementById('plSearch').value.toLowerCase();
+  renderPlayerTable(PLAYERS.filter(p=>p.name.toLowerCase().includes(q)));
+}
+
+// ════════════════════════════════════════════════
+// COMPARE MODE
+// ════════════════════════════════════════════════
+let compareOpen=false;
+function populateCompareDropdowns(){
+  const opts=PLAYERS.map(p=>`<option value="${p.name}">${p.name}</option>`).join('');
+  document.getElementById('cmpA').innerHTML=opts;
+  document.getElementById('cmpB').innerHTML=opts;
+  document.getElementById('cmpB').selectedIndex=1;
+}
+function toggleCompare(){
+  compareOpen=!compareOpen;
+  document.getElementById('cmpPanel').classList.toggle('open',compareOpen);
+  document.getElementById('cmpBtn').classList.toggle('active',compareOpen);
+  if(compareOpen)renderCompare();
+}
+function renderCompare(){
+  const a_name=document.getElementById('cmpA').value;
+  const b_name=document.getElementById('cmpB').value;
+  const pA=PLAYERS.find(p=>p.name===a_name)||PLAYERS[0];
+  const pB=PLAYERS.find(p=>p.name===b_name)||PLAYERS[1];
+  const totalxG=PLAYERS.reduce((s,p)=>s+p.xG,0);
+  function card(p){
+    const share=fmt(p.xG/totalxG*100,1)+'%';
+    const dCls=p.delta>=0?'pos':'neg-c';
+    return`<div class="compare-card">
+      <div class="compare-card-name">${p.name}</div>
+      <div class="compare-metric"><span class="compare-metric-label">Shots</span><span class="compare-metric-val">${p.shots}</span></div>
+      <div class="compare-metric"><span class="compare-metric-label">xG</span><span class="compare-metric-val">${fmt(p.xG,2)}</span></div>
+      <div class="compare-metric"><span class="compare-metric-label">Goals</span><span class="compare-metric-val">${p.goals}</span></div>
+      <div class="compare-metric"><span class="compare-metric-label">Δ Goals</span><span class="compare-metric-val ${dCls}">${fmtD(p.delta)}</span></div>
+      <div class="compare-metric"><span class="compare-metric-label">Conv %</span><span class="compare-metric-val">${fmt(p.conv_pct,1)}%</span></div>
+      <div class="compare-metric"><span class="compare-metric-label">xG/Shot</span><span class="compare-metric-val">${fmt(p.xGps,3)}</span></div>
+      <div class="compare-metric"><span class="compare-metric-label">xG Share</span><span class="compare-metric-val">${share}</span></div>
+    </div>`;
+  }
+  document.getElementById('cmpCards').innerHTML=card(pA)+card(pB);
+}
+
+// ════════════════════════════════════════════════
+// SHOT PROFILE
+// ════════════════════════════════════════════════
+function renderShots(){
+  const sel=cSeason==='all'?null:cSeason;
   const sitRaw=SITUATION_DATA.filter(d=>!sel||d.season===sel);
   const sitMap={};
   sitRaw.forEach(d=>{
-    if(!sitMap[d.situation]) sitMap[d.situation]={shots:0,xG:0,goals:0};
-    sitMap[d.situation].shots+=d.shots;
-    sitMap[d.situation].xG+=d.xG;
-    sitMap[d.situation].goals+=d.goals;
+    const k=d.situation==='Regular Play'?'Open Play':d.situation==='From Corner'?'Corner':d.situation==='Fast Break'?'Counter-attack':d.situation==='Direct Freekick'?'Free Kick':d.situation==='Throwin Set Piece'?'Throwin SP':d.situation;
+    if(!sitMap[k]){sitMap[k]={shots:0,xG:0,goals:0};}
+    sitMap[k].shots+=d.shots;sitMap[k].xG+=d.xG;sitMap[k].goals+=d.goals;
   });
-  const sitSorted=Object.entries(sitMap).sort((a,b)=>b[1].shots-a[1].shots).filter(e=>e[0]!=='Throwin Set Piece');
-  const sitLabels=sitSorted.map(e=>e[0].replace('Regular Play','Open Play').replace('Direct Freekick','Free Kick').replace('From Corner','Corner').replace('Fast Break','Counter-attack').replace('Set Piece','Set Piece (other)'));
-  const sitShots=sitSorted.map(e=>e[1].shots);
-  const sitGoals=sitSorted.map(e=>e[1].goals);
-  mkChart('ch-sit','bar',{
-    labels:sitLabels,
-    datasets:[
-      {label:'Shots',data:sitShots,backgroundColor:sitLabels.map(()=>alpha(c1,0.75)),borderRadius:4,borderSkipped:'left'},
-      {label:'Goals',data:sitGoals,backgroundColor:sitLabels.map(()=>alpha(c2,0.75)),borderRadius:4,borderSkipped:'left'},
-    ]
-  },{
-    ...baseOpts(),
-    indexAxis:'y',
-    plugins:{...baseOpts().plugins,legend:{display:true,position:'top',labels:{font:{family:'Inter,system-ui',size:11},color:css('--text2'),boxWidth:10,boxHeight:10,padding:12}}},
-    scales:{
-      x:{...baseOpts().scales.x,title:{display:true,text:'Count',color:css('--text2'),font:{size:11}},beginAtZero:true},
-      y:{...baseOpts().scales.y,ticks:{...baseOpts().scales.y.ticks,font:{size:11}}}
-    }
-  });
+  const sitSorted=Object.entries(sitMap).filter(e=>e[0]!=='Throwin SP').sort((a,b)=>b[1].shots-a[1].shots);
+  const tShots=sitSorted.reduce((s,e)=>s+e[1].shots,0);
+  const txG=sitSorted.reduce((s,e)=>s+e[1].xG,0);
+  const tGoals=sitSorted.reduce((s,e)=>s+e[1].goals,0);
+  const penC=(sitMap['Penalty']||{shots:0,goals:0});
+  document.getElementById('kpi-sh').innerHTML=`
+    <div class="kpi" style="--accent:${BLUE}"><div class="kpi-label">Shots</div><div class="kpi-val">${tShots.toLocaleString()}</div></div>
+    <div class="kpi" style="--accent:${BLUE}"><div class="kpi-label">xG</div><div class="kpi-val">${fmt(txG,0)}</div></div>
+    <div class="kpi" style="--accent:${RED}"><div class="kpi-label">Goals</div><div class="kpi-val">${tGoals}</div></div>
+    <div class="kpi" style="--accent:${GOLD}"><div class="kpi-label">Penalty conv.</div><div class="kpi-val">${penC.shots>0?fmt(penC.goals/penC.shots*100,0)+'%':'—'}</div><div class="kpi-delta">${penC.goals} of ${penC.shots}</div></div>`;
 
-  // Body part
+  const opts1=baseOpts();
+  opts1.indexAxis='y';
+  opts1.plugins.legend=legendPlugin(['Shots','Goals'],[a(BLUE,.8),a(RED,.8)]);
+  opts1.scales.x={...opts1.scales.x,beginAtZero:true};
+  opts1.scales.y={...opts1.scales.y,ticks:{font:{family:'Inter,sans-serif',size:11},color:cv('--text2')||'#7a8499'}};
+  mkChart('ch-sit','bar',{
+    labels:sitSorted.map(e=>e[0]),
+    datasets:[
+      {label:'Shots',data:sitSorted.map(e=>e[1].shots),backgroundColor:sitSorted.map(()=>a(BLUE,.75)),borderRadius:3,borderSkipped:'left'},
+      {label:'Goals',data:sitSorted.map(e=>e[1].goals),backgroundColor:sitSorted.map(()=>a(RED,.75)),borderRadius:3,borderSkipped:'left'},
+    ]
+  },opts1);
+
   const bpRaw=BODY_PART_DATA.filter(d=>(!sel||d.season===sel)&&d.body_part!=='Other Body Part');
   const bpMap={};
-  bpRaw.forEach(d=>{
-    if(!bpMap[d.body_part]) bpMap[d.body_part]={shots:0,xG:0,goals:0};
-    bpMap[d.body_part].shots+=d.shots;
-    bpMap[d.body_part].xG+=d.xG;
-    bpMap[d.body_part].goals+=d.goals;
-  });
+  bpRaw.forEach(d=>{if(!bpMap[d.body_part]){bpMap[d.body_part]={shots:0,xG:0,goals:0};}bpMap[d.body_part].shots+=d.shots;bpMap[d.body_part].xG+=d.xG;bpMap[d.body_part].goals+=d.goals;});
   const bpOrder=['Right Foot','Left Foot','Head'];
-  const bpColors=[c1,c3,c2];
+  const opts2=baseOpts();
+  opts2.plugins.legend=legendPlugin(['Shots','xG','Goals'],[a(BLUE,.8),a(GOLD,.7),a(RED,.8)]);
+  opts2.scales.y={...opts2.scales.y,beginAtZero:true};
   mkChart('ch-bp','bar',{
     labels:bpOrder,
     datasets:[
-      {label:'Shots',data:bpOrder.map(k=>bpMap[k]?.shots||0),backgroundColor:bpOrder.map((_,i)=>alpha(bpColors[i],0.75)),borderRadius:4,borderSkipped:'bottom'},
-      {label:'xG',data:bpOrder.map(k=>+(bpMap[k]?.xG||0).toFixed(1)),backgroundColor:bpOrder.map((_,i)=>alpha(bpColors[i],0.4)),borderRadius:4,borderSkipped:'bottom'},
-      {label:'Goals',data:bpOrder.map(k=>bpMap[k]?.goals||0),backgroundColor:bpOrder.map((_,i)=>alpha(bpColors[i],0.6)),borderRadius:4,borderSkipped:'bottom'},
+      {label:'Shots',data:bpOrder.map(k=>(bpMap[k]||{shots:0}).shots),backgroundColor:bpOrder.map(()=>a(BLUE,.8)),borderRadius:4,borderSkipped:'bottom'},
+      {label:'xG',data:bpOrder.map(k=>+((bpMap[k]||{xG:0}).xG).toFixed(1)),backgroundColor:bpOrder.map(()=>a(GOLD,.75)),borderRadius:4,borderSkipped:'bottom'},
+      {label:'Goals',data:bpOrder.map(k=>(bpMap[k]||{goals:0}).goals),backgroundColor:bpOrder.map(()=>a(RED,.8)),borderRadius:4,borderSkipped:'bottom'},
     ]
-  },{
-    ...baseOpts(),
-    plugins:{...baseOpts().plugins,legend:{display:true,position:'top',labels:{font:{family:'Inter,system-ui',size:11},color:css('--text2'),boxWidth:10,boxHeight:10,padding:12}}},
-    scales:{
-      x:{...baseOpts().scales.x},
-      y:{...baseOpts().scales.y,title:{display:true,text:'Count',color:css('--text2'),font:{size:11}},beginAtZero:true}
-    }
-  });
+  },opts2);
 
-  // KPI tiles for shot profile
-  const totShots=sitSorted.reduce((s,e)=>s+e[1].shots,0);
-  const totxG=sitSorted.reduce((s,e)=>s+e[1].xG,0);
-  const totGoals=sitSorted.reduce((s,e)=>s+e[1].goals,0);
-  const penShots=(sitMap['Penalty']||{shots:0}).shots;
-  const penGoals=(sitMap['Penalty']||{goals:0}).goals;
-  document.getElementById('kpi-shots').innerHTML=`
-    <div class="kpi"><div class="kpi-accent" style="background:var(--c1)"></div><div class="kpi-label">Shots</div><div class="kpi-val">${totShots.toLocaleString()}</div></div>
-    <div class="kpi"><div class="kpi-accent" style="background:var(--c3)"></div><div class="kpi-label">xG (excl. OG)</div><div class="kpi-val">${fmt(totxG,0)}</div></div>
-    <div class="kpi"><div class="kpi-accent" style="background:var(--c2)"></div><div class="kpi-label">Goals</div><div class="kpi-val">${totGoals}</div></div>
-    <div class="kpi"><div class="kpi-accent" style="background:var(--c4)"></div><div class="kpi-label">Penalty conv.</div><div class="kpi-val">${penShots>0?fmt(penGoals/penShots*100,0)+'%':'—'}</div><div class="kpi-delta">${penGoals} of ${penShots} pens scored</div></div>
-  `;
-
-  // Time bins (PL all seasons - not season-filterable since we have only the full aggregate)
-  const tb=TIME_BINS;
+  const opts3=baseOpts();
+  opts3.plugins.legend=legendPlugin(['xG','Goals'],[a(BLUE,.8),a(RED,.8)]);
+  opts3.scales.y={...opts3.scales.y,beginAtZero:true,title:{display:true,text:'Count',color:cv('--text2'),font:{size:11}}};
   mkChart('ch-time','bar',{
-    labels:tb.map(b=>b.bin),
+    labels:TIME_BINS.map(b=>b.bin),
     datasets:[
-      {label:'xG',data:tb.map(b=>+b.xG.toFixed(1)),backgroundColor:tb.map(()=>alpha(c1,0.75)),borderRadius:4,borderSkipped:'bottom'},
-      {label:'Goals',data:tb.map(b=>b.goals),backgroundColor:tb.map(()=>alpha(c2,0.75)),borderRadius:4,borderSkipped:'bottom'},
+      {label:'xG',data:TIME_BINS.map(b=>+b.xG.toFixed(1)),backgroundColor:TIME_BINS.map(()=>a(BLUE,.8)),borderRadius:4,borderSkipped:'bottom'},
+      {label:'Goals',data:TIME_BINS.map(b=>b.goals),backgroundColor:TIME_BINS.map(()=>a(RED,.8)),borderRadius:4,borderSkipped:'bottom'},
     ]
-  },{
-    ...baseOpts(),
-    plugins:{...baseOpts().plugins,legend:{display:true,position:'top',labels:{font:{family:'Inter,system-ui',size:11},color:css('--text2'),boxWidth:10,boxHeight:10,padding:12}},
-      tooltip:{...baseOpts().plugins.tooltip,callbacks:{label:c=>[`${c.dataset.label}: ${c.raw}`,`Shots: ${tb[c.dataIndex].shots}`]}}
-    },
-    scales:{
-      x:{...baseOpts().scales.x},
-      y:{...baseOpts().scales.y,title:{display:true,text:'Count',color:css('--text2'),font:{size:11}},beginAtZero:true}
-    }
-  });
+  },opts3);
 
-  // Calibration scatter
-  const calib=CALIBRATION;
+  const opts4=baseOpts();
+  opts4.scales.x={...opts4.scales.x,min:0,max:1,title:{display:true,text:'Mean predicted xG',color:cv('--text2'),font:{size:11}}};
+  opts4.scales.y={...opts4.scales.y,min:0,max:1,title:{display:true,text:'Observed conversion',color:cv('--text2'),font:{size:11}}};
+  opts4.plugins.legend=legendPlugin(['xG bucket','Perfect calibration'],[a(BLUE,.7),cv('--text3')||'#3d4760']);
+  opts4.plugins.tooltip.callbacks={label:c=>{const d=CALIBRATION[c.dataIndex];if(!d)return'';return[`Predicted: ${fmt(d.mean_xG,3)}`,`Observed: ${fmt(d.obs,3)}`,`n: ${d.n}`];}};
   mkChart('ch-calib','scatter',{
     datasets:[{
       label:'xG bucket',
-      data:calib.map(c=>({x:c.mean_xG,y:c.obs,r:Math.sqrt(c.n)*0.5})),
-      backgroundColor:calib.map(c=>alpha(c1,0.7)),
-      pointRadius:calib.map(c=>Math.max(4,Math.sqrt(c.n)*0.5)),
-      pointHoverRadius:calib.map(c=>Math.max(6,Math.sqrt(c.n)*0.5+2)),
+      data:CALIBRATION.map(c=>({x:c.mean_xG,y:c.obs})),
+      backgroundColor:CALIBRATION.map(c=>a(BLUE,.7)),
+      pointRadius:CALIBRATION.map(c=>Math.max(4,Math.sqrt(c.n)*0.45)),
+      pointHoverRadius:CALIBRATION.map(c=>Math.max(6,Math.sqrt(c.n)*0.45+2)),
     },{
       label:'Perfect calibration',
       data:[{x:0,y:0},{x:1,y:1}],
       type:'line',
-      borderColor:css('--text3'),
+      borderColor:cv('--text3')||'#3d4760',
       borderWidth:1,
-      borderDash:[4,4],
-      pointRadius:0,
-      fill:false,
+      borderDash:[5,5],
+      pointRadius:0,fill:false,
     }]
-  },{
-    ...baseOpts(),
-    plugins:{...baseOpts().plugins,
-      legend:{display:true,position:'top',labels:{font:{family:'Inter,system-ui',size:11},color:css('--text2'),boxWidth:10,boxHeight:10,padding:12}},
-      tooltip:{...baseOpts().plugins.tooltip,callbacks:{label:c=>{const d=calib[c.dataIndex];if(!d)return '';return [`Mean xG: ${d.mean_xG.toFixed(3)}`,`Obs rate: ${d.obs.toFixed(3)}`,`n shots: ${d.n}`];}}}
-    },
-    scales:{
-      x:{...baseOpts().scales.x,title:{display:true,text:'Mean predicted xG',color:css('--text2'),font:{size:11}},min:0,max:1},
-      y:{...baseOpts().scales.y,title:{display:true,text:'Observed conversion',color:css('--text2'),font:{size:11}},min:0,max:1}
-    }
-  });
+  },opts4);
 }
 
-// ═══════════════════════════════════════════════════
-// SORTABLE TABLE
-// ═══════════════════════════════════════════════════
-let sortState={};
-function sortTable(id,col){
+// ════════════════════════════════════════════════
+// INTERACTIONS
+// ════════════════════════════════════════════════
+function switchTab(btn){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('pane-'+btn.dataset.tab).classList.add('active');
+  rerenderActive();
+}
+function rerenderActive(){
+  const active=document.querySelector('.tab.active')?.dataset.tab;
+  if(active==='overview')renderOverview();
+  else if(active==='gamestate')renderGamestate();
+  else if(active==='managers')renderManagers();
+  else if(active==='players')renderPlayers();
+  else if(active==='shots')renderShots();
+}
+function onFilterChange(){
+  cComp=document.getElementById('fComp').value;
+  cSeason=document.getElementById('fSeason').value;
+  const sel=document.getElementById('fSeason');
+  if(cComp!=='premier_league'&&cComp!=='all'){
+    sel.disabled=true;cSeason='all';sel.value='all';
+    document.getElementById('fNote').textContent='Season filter: Premier League only';
+  }else{
+    sel.disabled=false;
+    document.getElementById('fNote').textContent='';
+  }
+  rerenderActive();
+}
+function toggleSettings(id){
+  document.querySelectorAll('.settings-panel').forEach(p=>{if(p.id!==id)p.classList.remove('open');});
+  document.getElementById(id)?.classList.toggle('open');
+}
+function toggleDataset(chartId,dsIdx,show,mode){
+  const ch=charts[chartId];
+  if(!ch)return;
+  if(mode==='single'){ch.data.datasets[dsIdx].hidden=!show;}
+  else{ch.data.datasets[dsIdx].hidden=!show;}
+  ch.update();
+}
+function toggleColPopover(){
+  document.getElementById('colPopover').classList.toggle('open');
+}
+function updateColVis(){
+  const tbl=document.getElementById('tbl-players');
+  const checks=document.querySelectorAll('#colPopover input[data-col]');
+  checks.forEach(cb=>{
+    const col=parseInt(cb.dataset.col);
+    tbl.querySelectorAll(`th:nth-child(${col+1}),td:nth-child(${col+1})`).forEach(el=>{
+      el.style.display=cb.checked?'':'none';
+    });
+  });
+}
+function sortTbl(id,col){
   const tbl=document.getElementById(id);
   const tbody=tbl.querySelector('tbody');
   const rows=Array.from(tbody.querySelectorAll('tr'));
   const ths=tbl.querySelectorAll('th');
   const key=id+'_'+col;
-  const asc=sortState[key]===undefined?true:!sortState[key];
-  sortState[key]=asc;
-  ths.forEach((th,i)=>{th.classList.remove('asc','desc'); if(i===col) th.classList.add(asc?'asc':'desc');});
+  const asc=sortStates[key]===undefined?true:!sortStates[key];
+  sortStates[key]=asc;
+  ths.forEach((th,i)=>{th.classList.remove('asc','desc');if(i===col)th.classList.add(asc?'asc':'desc');});
   rows.sort((a,b)=>{
-    const av=a.cells[col]?.textContent.replace(/[+%,]/g,'').trim();
-    const bv=b.cells[col]?.textContent.replace(/[+%,]/g,'').trim();
-    const an=parseFloat(av); const bn=parseFloat(bv);
-    if(!isNaN(an)&&!isNaN(bn)) return asc?(an-bn):(bn-an);
+    const av=a.cells[col]?.textContent.replace(/[+%,]/g,'').trim()||'';
+    const bv=b.cells[col]?.textContent.replace(/[+%,]/g,'').trim()||'';
+    const an=parseFloat(av),bn=parseFloat(bv);
+    if(!isNaN(an)&&!isNaN(bn))return asc?an-bn:bn-an;
     return asc?av.localeCompare(bv):bv.localeCompare(av);
   });
   rows.forEach(r=>tbody.appendChild(r));
 }
 
-// ═══════════════════════════════════════════════════
-// TAB SWITCHING & FILTER HANDLING
-// ═══════════════════════════════════════════════════
-let renderedTabs=new Set();
-function switchTab(name,btn){
-  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('active'));
-  document.querySelectorAll('.tbtn').forEach(b=>b.classList.remove('active'));
-  document.getElementById('pane-'+name).classList.add('active');
-  btn.classList.add('active');
-  renderTab(name);
-}
+// Close popovers on outside click
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.settings-panel')&&!e.target.closest('.gear-btn'))
+    document.querySelectorAll('.settings-panel').forEach(p=>p.classList.remove('open'));
+  if(!e.target.closest('.cols-popover')&&!e.target.closest('.cols-btn'))
+    document.getElementById('colPopover')?.classList.remove('open');
+});
 
-function renderTab(name){
-  if(name==='overview') renderOverview();
-  else if(name==='gamestate') renderGamestate();
-  else if(name==='managers') renderManagers();
-  else if(name==='players') renderPlayers();
-  else if(name==='shots') renderShots();
-}
-
-function onFilterChange(){
-  const comp=document.getElementById('fComp').value;
-  const season=document.getElementById('fSeason').value;
-  const seasonSel=document.getElementById('fSeason');
-  currentComp=comp;
-  currentSeason=season;
-
-  // Season filter only relevant for PL
-  if(comp!=='premier_league'&&comp!=='all'){
-    seasonSel.disabled=true;
-    currentSeason='all';
-    seasonSel.value='all';
-    document.getElementById('filterNote').textContent='Season filter applies to Premier League only';
-  } else {
-    seasonSel.disabled=false;
-    document.getElementById('filterNote').textContent='';
-  }
-
-  // Re-render active tab
-  const activeTab=document.querySelector('.tbtn.active');
-  if(activeTab){
-    const name=activeTab.onclick.toString().match(/'(\w+)'/)?.[1];
-    if(name) renderTab(name);
-  }
-}
-
-// Theme toggle
-function toggleTheme(){
-  const root=document.documentElement;
-  const isDark=root.dataset.theme==='dark'||(root.dataset.theme===undefined&&window.matchMedia('(prefers-color-scheme: dark)').matches);
-  root.dataset.theme=isDark?'light':'dark';
-  document.getElementById('themeBtnLabel').textContent=isDark?'Dark mode':'Light mode';
-  // Redraw charts after theme change
-  setTimeout(()=>{
-    const activeTab=document.querySelector('.tbtn.active');
-    if(activeTab){
-      const name=activeTab.onclick.toString().match(/'(\w+)'/)?.[1];
-      if(name) renderTab(name);
-    }
-  },50);
-}
-
-// Init theme label
+// ════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════
 (function(){
-  const dark=window.matchMedia('(prefers-color-scheme: dark)').matches;
-  document.getElementById('themeBtnLabel').textContent=dark?'Light mode':'Dark mode';
+  renderOverview();
+  renderManagers();
+  renderPlayers();
 })();
-
-// Initial render
-renderOverview();
-renderPlayers();
-renderManagers();
 </script>
